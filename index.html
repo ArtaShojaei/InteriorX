@@ -54,11 +54,16 @@
       padding:130px 0 80px; overflow:hidden;
       background: radial-gradient(ellipse at 72% 45%, rgba(215,25,45,.22), transparent 48%), radial-gradient(ellipse at 15% 10%, rgba(255,255,255,.05), transparent 35%), #070707;
     }
+    .hero-cars {
+      position:absolute; z-index:-2; inset:0 0 0 24%; display:grid;
+      grid-template-columns:1fr 1fr; gap:12px; padding:88px 22px 58px 0;
+      opacity:.96; transform:scale(1.04); animation:heroReveal 1.5s ease-out both;
+    }
+    .hero-car { min-width:0; background-size:cover; background-position:center; position:relative; }
+    .hero-car::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(7,7,7,.12),transparent 45%),linear-gradient(0deg,rgba(7,7,7,.48),transparent 42%); }
     .hero::before {
-      content:""; position:absolute; z-index:-2; inset:0 0 0 22%;
-      background-image: linear-gradient(90deg,#070707 0%,rgba(7,7,7,.82) 18%,rgba(7,7,7,.18) 66%,rgba(7,7,7,.22) 100%), linear-gradient(0deg,#070707 0%,transparent 30%,rgba(0,0,0,.16) 100%), url("https://d2q97jj8nilsnk.cloudfront.net/images/2017-Model-X-90D-Red-Multi-Coat.jpg");
-      background-size:cover; background-position:center;
-      transform: scale(1.04); animation: heroReveal 1.5s ease-out both;
+      content:""; position:absolute; z-index:-1; inset:0;
+      background:linear-gradient(90deg,#070707 0%,rgba(7,7,7,.96) 8%,rgba(7,7,7,.72) 32%,rgba(7,7,7,.12) 75%,rgba(7,7,7,.2) 100%),linear-gradient(0deg,#070707 0%,transparent 34%,rgba(0,0,0,.12) 100%);
     }
     .hero::after { content:""; position:absolute; z-index:-1; inset:auto 0 0; height:180px; background:linear-gradient(transparent,var(--black)); }
     .hero-copy { max-width:640px; position:relative; z-index:2; }
@@ -134,7 +139,8 @@
       .nav-links.open { display:flex; }
       .menu-toggle { display:block; }
       .hero { min-height:90svh; }
-      .hero::before { inset:0; opacity:.8; background-position:58% center; }
+      .hero-cars { inset:0; padding:76px 0 48px; gap:4px; opacity:.58; }
+      .hero::before { background:linear-gradient(90deg,#070707 0%,rgba(7,7,7,.78) 20%,rgba(7,7,7,.18) 100%),linear-gradient(0deg,#070707 0%,transparent 45%,rgba(0,0,0,.12) 100%); }
       .hero-copy { max-width:540px; }
       .package-grid { grid-template-columns:1fr; }
       .package { min-height:0; }
@@ -165,6 +171,10 @@
 
   <main>
     <section class="hero" id="home">
+      <div class="hero-cars" aria-label="White BMW M4 and white Mercedes-AMG C63, both with carbon-fiber hoods">
+        <div class="hero-car" role="img" aria-label="White BMW M4 with a carbon-fiber hood" style="background-image:url('https://svbimmer.com/cdn/shop/files/Varis-Cooling-Bonnet-Hood-System-2-for-F80-F82-BMW-M3-M4-3.jpg?v=1770562723&width=1445')"></div>
+        <div class="hero-car" role="img" aria-label="White Mercedes-AMG C63 with a carbon-fiber hood" style="background-image:url('https://cdn-img.tasug.jp/2017/02/03170304/119-03-1.jpg')"></div>
+      </div>
       <div class="wrap">
         <div class="hero-copy">
           <div class="eyebrow">A cleaner drive starts here</div>
