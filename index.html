@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="InteriorX — affordable, detail-focused interior car cleaning. Explore our cleaning packages and get in touch to book.">
+  <title>InteriorX | Premium Interior Car Cleaning</title>
+  <style>
+    :root {
+      --black: #090909;
+      --panel: #121212;
+      --panel-soft: #191919;
+      --white: #f5f5f3;
+      --muted: #aaa7a4;
+      --red: #d7192d;
+      --red-bright: #f02a3e;
+      --line: rgba(255,255,255,.12);
+      --leather: linear-gradient(135deg, #171717 0%, #0d0d0d 42%, #202020 100%);
+      --max: 1180px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    body {
+      margin: 0; background: var(--black); color: var(--white);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6; overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 44px)); margin: 0 auto; }
+    .leather {
+      background: var(--leather);
+      background-image: repeating-linear-gradient(112deg, rgba(255,255,255,.018) 0 1px, transparent 1px 5px), linear-gradient(135deg,#1a1a1a,#090909 55%,#1c1c1c);
+      box-shadow: inset 0 1px rgba(255,255,255,.07), inset 0 -1px rgba(0,0,0,.8);
+    }
+    .nav {
+      position: fixed; z-index: 50; inset: 0 0 auto; height: 76px;
+      border-bottom: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px);
+    }
+    .nav-inner { height: 100%; display:flex; align-items:center; justify-content:space-between; gap:24px; }
+    .brand { font-weight: 850; font-size: 1.32rem; letter-spacing: .08em; }
+    .brand span { color: var(--red-bright); }
+    .nav-links { display:flex; gap: clamp(16px,3vw,34px); align-items:center; color:#ddd; font-size:.88rem; }
+    .nav-links a { transition: color .2s; }
+    .nav-links a:hover { color:var(--red-bright); }
+    .nav-links .nav-cta { padding:10px 17px; border:1px solid rgba(215,25,45,.7); border-radius:2px; }
+    .menu-toggle { display:none; color:white; background:none; border:1px solid var(--line); padding:8px 12px; }
+    .hero {
+      min-height: 100svh; position:relative; display:flex; align-items:center; isolation:isolate;
+      padding:130px 0 80px; overflow:hidden;
+      background: radial-gradient(ellipse at 70% 48%, rgba(130,12,23,.2), transparent 48%), #080808;
+    }
+    .hero::before {
+      content:""; position:absolute; z-index:-2; inset:0 0 0 22%;
+      background-image: linear-gradient(90deg,#080808 0%,rgba(8,8,8,.76) 20%,rgba(8,8,8,.08) 65%,rgba(8,8,8,.2) 100%), linear-gradient(0deg,#080808 0%,transparent 28%,rgba(0,0,0,.12) 100%), url("https://cdcssl.ibsrv.net/autodata/images/?img=CDC_CC_86001D_2026TSS011982923.jpg&width=1400");
+      background-size:cover; background-position:center;
+      transform: scale(1.04); animation: heroReveal 1.5s ease-out both;
+    }
+    .hero::after { content:""; position:absolute; z-index:-1; inset:auto 0 0; height:180px; background:linear-gradient(transparent,var(--black)); }
+    .hero-copy { max-width:640px; }
+    .eyebrow { color:#e3a2a8; text-transform:uppercase; letter-spacing:.24em; font-size:.72rem; font-weight:700; }
+    h1 { margin:16px 0 8px; font-size:clamp(3.5rem,9vw,7.6rem); line-height:.95; letter-spacing:-.075em; font-weight:850; }
+    h1 span { color:var(--red-bright); }
+    .hero-sub { max-width:430px; color:#d1cecc; font-size:clamp(1rem,2vw,1.2rem); margin:22px 0 30px; }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:12px; border:1px solid var(--red); background:var(--red); color:white; padding:13px 21px; font-size:.82rem; font-weight:750; letter-spacing:.07em; text-transform:uppercase; transition:transform .25s,background .25s; cursor:pointer; }
+    .button:hover { background:#ae1022; transform:translateY(-2px); }
+    .button.outline { background:transparent; border-color:rgba(255,255,255,.35); margin-left:10px; }
+    .scroll-prompt { position:absolute; bottom:32px; left:50%; transform:translateX(-50%); display:grid; justify-items:center; gap:6px; color:#d2d0ce; font-size:.7rem; text-transform:uppercase; letter-spacing:.2em; }
+    .scroll-prompt b { color:var(--red-bright); font-size:1.5rem; line-height:1; animation: nudge 1.7s ease-in-out infinite; }
+    section { padding:110px 0; position:relative; }
+    .section-kicker { color:var(--red-bright); text-transform:uppercase; letter-spacing:.2em; font-size:.72rem; font-weight:800; }
+    h2 { margin:10px 0 14px; font-size:clamp(2.2rem,5vw,4rem); line-height:1.05; letter-spacing:-.055em; }
+    .section-intro { max-width:610px; color:var(--muted); margin:0; }
+    .section-head { margin-bottom:42px; }
+    .packages { background:linear-gradient(180deg,#090909,#111 50%,#090909); }
+    .package-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+    .package {
+      position:relative; padding:28px; min-height:390px; border:1px solid var(--line); background:var(--panel);
+      overflow:hidden; transition:transform .35s,border-color .35s;
+    }
+    .package::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg,transparent,var(--red),transparent); opacity:.8; }
+    .package:hover { transform:translateY(-7px); border-color:rgba(215,25,45,.65); }
+    .package.featured { background:linear-gradient(145deg,#1a1112,#101010 65%); border-color:rgba(215,25,45,.45); }
+    .package-label { color:#aaa; font-size:.7rem; text-transform:uppercase; letter-spacing:.18em; }
+    .package h3 { font-size:1.4rem; margin:12px 0 2px; }
+    .price { font-size:2.8rem; font-weight:850; letter-spacing:-.06em; margin:8px 0 20px; }
+    .price small { font-size:.85rem; color:#aaa; font-weight:500; letter-spacing:0; }
+    .package ul { padding:0; margin:0; list-style:none; color:#c7c4c2; font-size:.91rem; }
+    .package li { padding:9px 0 9px 22px; border-top:1px solid rgba(255,255,255,.07); position:relative; }
+    .package li::before { content:"+"; position:absolute; left:0; color:var(--red-bright); font-weight:800; }
+    .package .button { margin-top:24px; width:100%; }
+    .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+    .about-visual { min-height:430px; position:relative; overflow:hidden; border:1px solid var(--line); background:radial-gradient(ellipse at 50% 35%,#333,#121212 65%); }
+    .about-visual::before { content:""; position:absolute; inset:12%; border:1px solid rgba(255,255,255,.12); background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 1px,transparent 1px 6px); }
+    .about-visual::after { content:"IX"; position:absolute; inset:0; display:grid; place-items:center; color:rgba(255,255,255,.06); font-size:clamp(8rem,18vw,15rem); font-weight:900; letter-spacing:-.1em; }
+    .about-copy p { color:var(--muted); }
+    .about-copy .signature { color:#fff; font-weight:700; }
+    .service { background:linear-gradient(130deg,#141414,#090909 60%); }
+    .service-box { display:grid; grid-template-columns:1fr minmax(280px,.8fr); gap:50px; align-items:center; padding:clamp(26px,5vw,55px); border:1px solid var(--line); background:var(--leather); }
+    .service-form { display:flex; gap:9px; }
+    input,select { width:100%; background:#080808; color:#fff; border:1px solid #444; border-radius:0; padding:14px 13px; outline:none; }
+    input:focus,select:focus { border-color:var(--red-bright); }
+    .form-note,.form-status { color:#aaa; font-size:.8rem; }
+    .form-status { min-height:24px; color:#f2b8be; }
+    .booking-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { display:grid; gap:7px; }
+    .field label { color:#c7c4c2; font-size:.78rem; }
+    .booking-panel { max-width:800px; padding:30px; background:var(--panel); border:1px solid var(--line); }
+    .booking-panel .button { margin-top:20px; }
+    .booking-status { color:#f2b8be; margin:14px 0 0; min-height:24px; font-size:.88rem; }
+    .contact { text-align:center; background:linear-gradient(180deg,#111,#080808); }
+    .contact p { color:var(--muted); }
+    .contact a.email { color:#fff; border-bottom:1px solid var(--red); padding-bottom:4px; }
+    footer { border-top:1px solid var(--line); padding:25px 0; color:#777; font-size:.76rem; }
+    footer .wrap { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .reveal { opacity:0; transform:translateY(38px); transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1); }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    @keyframes heroReveal { from { opacity:.35; transform:scale(1.1); } to { opacity:1; transform:scale(1.04); } }
+    @keyframes nudge { 0%,100% { transform:translateY(0); } 50% { transform:translateY(7px); } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; } .reveal { opacity:1; transform:none; } }
+    @media (max-width:800px) {
+      .nav-links { display:none; position:absolute; top:76px; left:0; right:0; padding:18px 22px 22px; background:#111; border-bottom:1px solid var(--line); flex-direction:column; align-items:stretch; }
+      .nav-links.open { display:flex; }
+      .menu-toggle { display:block; }
+      .hero { min-height:90svh; }
+      .hero::before { inset:0; opacity:.8; background-position:58% center; }
+      .hero-copy { max-width:540px; }
+      .package-grid { grid-template-columns:1fr; }
+      .package { min-height:0; }
+      .about-grid,.service-box { grid-template-columns:1fr; gap:30px; }
+      .about-visual { min-height:280px; }
+    }
+    @media (max-width:520px) {
+      .wrap { width:min(var(--max),calc(100% - 32px)); }
+      section { padding:78px 0; }
+      .hero { padding-top:120px; }
+      .button.outline { margin:10px 0 0; }
+      .booking-grid { grid-template-columns:1fr; }
+      .service-form { flex-direction:column; }
+      .booking-panel { padding:20px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav leather">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#home" aria-label="InteriorX home">INTERIOR<span>X</span></a>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#home">Home</a><a href="#packages">Packages</a><a href="#about">About</a><a href="#service">Service Area</a><a class="nav-cta" href="#book">Book Now</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap">
+        <div class="hero-copy">
+          <div class="eyebrow">A cleaner drive starts here</div>
+          <h1>Interior<span>X</span></h1>
+          <p class="hero-sub">Premium-feeling interior car cleaning, with straightforward packages and care in every detail.</p>
+          <a class="button" href="#packages">Explore Packages <span aria-hidden="true">↘</span></a>
+          <a class="button outline" href="#about">Our Story</a>
+        </div>
+      </div>
+      <a class="scroll-prompt" href="#packages"><span>Scroll to explore</span><b aria-hidden="true">⌄</b></a>
+    </section>
+
+    <section class="packages" id="packages">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="section-kicker">Choose your clean</div>
+          <h2>Simple packages.<br>Fresh interiors.</h2>
+          <p class="section-intro">Pick the level of care that works for your vehicle. All prices are in Canadian dollars.</p>
+        </div>
+        <div class="package-grid">
+          <article class="package reveal">
+            <div class="package-label">The essentials</div><h3>Basic Vacuum</h3>
+            <div class="price">$15 <small>CAD</small></div>
+            <ul><li>Vacuum front and rear seats</li><li>Vacuum carpets and floor mats</li><li>Remove loose dirt and debris</li></ul>
+            <a class="button" href="#book" data-package="Basic Vacuum">Choose Basic</a>
+          </article>
+          <article class="package featured reveal">
+            <div class="package-label">A little extra care</div><h3>Interior Refresh</h3>
+            <div class="price">$25 <small>CAD</small></div>
+            <ul><li>Everything in Basic Vacuum</li><li>Wipe dashboard and center console</li><li>Clean door panels</li><li>Clean interior windows</li></ul>
+            <a class="button" href="#book" data-package="Interior Refresh">Choose Refresh</a>
+          </article>
+          <article class="package reveal">
+            <div class="package-label">The full treatment</div><h3>Full Interior Clean</h3>
+            <div class="price">$35 <small>CAD</small></div>
+            <ul><li>Everything in Interior Refresh</li><li>Surface clean seats</li><li>Clean cup holders and storage compartments</li><li>Detailed cleaning of interior surfaces</li><li>Remove stubborn dirt and debris</li></ul>
+            <a class="button" href="#book" data-package="Full Interior Clean">Choose Full Clean</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="wrap about-grid">
+        <div class="about-visual reveal" role="img" aria-label="Abstract dark leather-inspired InteriorX brand graphic"></div>
+        <div class="about-copy reveal">
+          <div class="section-kicker">The person behind InteriorX</div>
+          <h2>Built from a passion for cars.</h2>
+          <p>Hi! I'm a young car enthusiast who has always had a passion for cars. I created InteriorX because I wanted to turn that passion into something of my own while earning some money for the summer.</p>
+          <p>I designed the brand and built this website myself, with the goal of providing affordable, quality interior car-cleaning services. I'm excited to learn, gain experience, and help keep your car looking its best.</p>
+          <p class="signature">Thank you for supporting my small business!</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="service" id="service">
+      <div class="wrap service-box reveal">
+        <div>
+          <div class="section-kicker">Before you book</div>
+          <h2>Let's check your area.</h2>
+          <p class="section-intro">Enter your postal code and we'll help confirm whether mobile cleaning may be available. If you're outside the mobile service area, we can discuss meeting at a closer agreed location.</p>
+        </div>
+        <div>
+          <form id="areaForm">
+            <label class="field" for="postalCode"><span>Canadian postal code</span><input id="postalCode" name="postalCode" autocomplete="postal-code" placeholder="e.g. A1A 1A1" maxlength="7" required></label>
+            <button class="button" type="submit" style="margin-top:12px;width:100%">Check service area</button>
+            <p class="form-status" id="areaStatus" aria-live="polite"></p>
+            <p class="form-note">Area checking is not automated yet. We'll confirm the distance and arrangements with you directly. Your postal code is not saved by this page.</p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="book">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="section-kicker">Make it yours</div>
+          <h2>Plan your clean.</h2>
+          <p class="section-intro">Choose your vehicle and package to prepare a booking enquiry. Payment and online checkout are not available yet.</p>
+        </div>
+        <div class="booking-panel reveal">
+          <form id="bookingForm">
+            <div class="booking-grid">
+              <div class="field"><label for="make">Vehicle make</label><input id="make" name="make" placeholder="e.g. Tesla" required></div>
+              <div class="field"><label for="model">Vehicle model</label><input id="model" name="model" placeholder="e.g. Model 3" required></div>
+              <div class="field"><label for="year">Vehicle year</label><input id="year" name="year" type="number" min="1980" max="2035" placeholder="e.g. 2022" required></div>
+              <div class="field"><label for="package">Cleaning package</label><select id="package" name="package" required><option value="">Select a package</option><option>Basic Vacuum — $15 CAD</option><option>Interior Refresh — $25 CAD</option><option>Full Interior Clean — $35 CAD</option></select></div>
+            </div>
+            <button class="button" type="submit">Review booking enquiry</button>
+            <p class="booking-status" id="bookingStatus" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="wrap reveal">
+        <div class="section-kicker">Questions?</div>
+        <h2>Let's talk cars.</h2>
+        <p>Have a question about a package or booking?</p>
+        <a class="email" href="mailto:artashojaei14@gmail.com">artashojaei14@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap"><span class="brand">INTERIOR<span>X</span></span><span>© <span id="yearNow"></span> InteriorX. All rights reserved.</span><span>Independent car-cleaning service.</span></div></footer>
+
+  <script>
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+    }));
+
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    document.querySelectorAll('[data-package]').forEach(link => {
+      link.addEventListener('click', () => {
+        const name = link.dataset.package;
+        const select = document.getElementById('package');
+        const option = [...select.options].find(item => item.textContent.startsWith(name));
+        if (option) select.value = option.value;
+      });
+    });
+
+    document.getElementById('areaForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const input = document.getElementById('postalCode');
+      const status = document.getElementById('areaStatus');
+      const code = input.value.trim().toUpperCase();
+      const valid = /^[A-Z]\d[A-Z][ -]?\d[A-Z]\d$/.test(code);
+      status.textContent = valid
+        ? 'Thanks! Your postal code looks valid. Please email us so we can confirm the service distance and meeting arrangements.'
+        : 'Please enter a valid Canadian postal code (for example, A1A 1A1).';
+    });
+
+    document.getElementById('bookingForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      const status = document.getElementById('bookingStatus');
+      const summary = [data.get('year'), data.get('make'), data.get('model')].join(' ');
+      const packageName = data.get('package');
+      status.textContent = 'Enquiry prepared: ' + summary + ' · ' + packageName + '. This is not a confirmed booking yet. Please email artashojaei14@gmail.com to arrange the details.';
+    });
+    document.getElementById('yearNow').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
