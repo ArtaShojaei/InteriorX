@@ -44,6 +44,7 @@
     .nav-inner { height: 100%; display:flex; align-items:center; justify-content:space-between; gap:24px; }
     .brand { font-weight: 850; font-size: 1.32rem; letter-spacing: .08em; }
     .interior-word { color: var(--white); font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif; font-weight: 900; letter-spacing: -.035em; text-transform: uppercase; }
+    .x-mark { display:inline-block; width:1.04em; height:1.04em; margin-left:.035em; vertical-align:-.19em; color:var(--red-bright); fill:currentColor; overflow:visible; }
     .brand span { color: var(--red-bright); }
     .nav-links { display:flex; gap: clamp(16px,3vw,34px); align-items:center; color:#ddd; font-size:.88rem; }
     .nav-links a { transition: color .2s; }
@@ -161,7 +162,7 @@
 <body>
   <header class="nav leather">
     <div class="wrap nav-inner">
-      <a class="brand" href="#home" aria-label="InteriorX home"><span class="interior-word">INTERIOR</span><span>X</span></a>
+      <a class="brand" href="#home" aria-label="InteriorX home"><span class="interior-word">INTERIOR</span><svg class="x-mark" viewBox="0 0 24 24" role="img" aria-label="X logo"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.214-6.817-5.97 6.817H1.676l7.73-8.835L1.25 2.25h6.826l4.713 6.231zm-1.161 17.52h1.833L7.084 3.875H5.117z"/></svg></a>
       <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="navLinks">Menu</button>
       <nav class="nav-links" id="navLinks" aria-label="Main navigation">
         <a href="#home">Home</a><a href="#packages">Packages</a><a href="#about">About</a><a href="#service">Service Area</a><a class="nav-cta" href="#book">Book Now</a>
@@ -175,7 +176,7 @@
       <div class="wrap">
         <div class="hero-copy">
           <div class="eyebrow">A cleaner drive starts here</div>
-          <h1><span class="interior-word">Interior</span><span>X</span></h1>
+          <h1><span class="interior-word">Interior</span><svg class="x-mark" viewBox="0 0 24 24" role="img" aria-label="X logo"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.214-6.817-5.97 6.817H1.676l7.73-8.835L1.25 2.25h6.826l4.713 6.231zm-1.161 17.52h1.833L7.084 3.875H5.117z"/></svg></h1>
           <p class="hero-sub">Premium interior car cleaning. Thoughtful details, a fresh cabin, and care in every clean.</p>
           <a class="button" href="#packages">Explore Packages <span aria-hidden="true">↘</span></a>
           <a class="button outline" href="#about">Our Story</a>
