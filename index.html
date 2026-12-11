@@ -55,18 +55,18 @@
       background: radial-gradient(ellipse at 72% 45%, rgba(215,25,45,.22), transparent 48%), radial-gradient(ellipse at 15% 10%, rgba(255,255,255,.05), transparent 35%), #070707;
     }
     .hero-cars {
-      position:absolute; z-index:-2; inset:0 0 0 24%; display:grid;
+      position:absolute; z-index:0; inset:0 0 0 24%; display:grid;
       grid-template-columns:1fr 1fr; gap:12px; padding:88px 22px 58px 0;
       opacity:.96; transform:scale(1.04); animation:heroReveal 1.5s ease-out both;
     }
     .hero-car { min-width:0; background-size:cover; background-position:center; position:relative; }
     .hero-car::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,rgba(7,7,7,.12),transparent 45%),linear-gradient(0deg,rgba(7,7,7,.48),transparent 42%); }
     .hero::before {
-      content:""; position:absolute; z-index:-1; inset:0;
+      content:""; position:absolute; z-index:1; inset:0;
       background:linear-gradient(90deg,#070707 0%,rgba(7,7,7,.96) 8%,rgba(7,7,7,.72) 32%,rgba(7,7,7,.12) 75%,rgba(7,7,7,.2) 100%),linear-gradient(0deg,#070707 0%,transparent 34%,rgba(0,0,0,.12) 100%);
     }
-    .hero::after { content:""; position:absolute; z-index:-1; inset:auto 0 0; height:180px; background:linear-gradient(transparent,var(--black)); }
-    .hero-copy { max-width:640px; position:relative; z-index:2; }
+    .hero::after { content:""; position:absolute; z-index:2; inset:auto 0 0; height:180px; background:linear-gradient(transparent,var(--black)); }
+    .hero-copy { max-width:640px; position:relative; z-index:3; }
     .hero-copy::before { content:""; display:block; width:58px; height:3px; margin-bottom:22px; background:linear-gradient(90deg,var(--red-bright),transparent); box-shadow:0 0 22px rgba(240,42,62,.6); }
     .eyebrow { color:#e3a2a8; text-transform:uppercase; letter-spacing:.24em; font-size:.72rem; font-weight:700; }
     h1 { margin:16px 0 8px; font-size:clamp(3.5rem,9vw,7.6rem); line-height:.95; letter-spacing:-.075em; font-weight:850; }
