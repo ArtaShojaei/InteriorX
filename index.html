@@ -32,11 +32,14 @@
     .leather {
       background: var(--leather);
       background-image: repeating-linear-gradient(112deg, rgba(255,255,255,.018) 0 1px, transparent 1px 5px), linear-gradient(135deg,#1a1a1a,#090909 55%,#1c1c1c);
+      position: relative;
       box-shadow: inset 0 1px rgba(255,255,255,.07), inset 0 -1px rgba(0,0,0,.8);
     }
     .nav {
       position: fixed; z-index: 50; inset: 0 0 auto; height: 76px;
-      border-bottom: 1px solid rgba(255,255,255,.1); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,.12); backdrop-filter: blur(18px);
+      background-color:rgba(9,9,9,.88);
+      background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.018) 0 1px,transparent 1px 4px),repeating-linear-gradient(135deg,rgba(0,0,0,.3) 0 1px,transparent 1px 4px);
     }
     .nav-inner { height: 100%; display:flex; align-items:center; justify-content:space-between; gap:24px; }
     .brand { font-weight: 850; font-size: 1.32rem; letter-spacing: .08em; }
@@ -49,39 +52,44 @@
     .hero {
       min-height: 100svh; position:relative; display:flex; align-items:center; isolation:isolate;
       padding:130px 0 80px; overflow:hidden;
-      background: radial-gradient(ellipse at 70% 48%, rgba(130,12,23,.2), transparent 48%), #080808;
+      background: radial-gradient(ellipse at 72% 45%, rgba(215,25,45,.22), transparent 48%), radial-gradient(ellipse at 15% 10%, rgba(255,255,255,.05), transparent 35%), #070707;
     }
     .hero::before {
       content:""; position:absolute; z-index:-2; inset:0 0 0 22%;
-      background-image: linear-gradient(90deg,#080808 0%,rgba(8,8,8,.76) 20%,rgba(8,8,8,.08) 65%,rgba(8,8,8,.2) 100%), linear-gradient(0deg,#080808 0%,transparent 28%,rgba(0,0,0,.12) 100%), url("https://cdcssl.ibsrv.net/autodata/images/?img=CDC_CC_86001D_2026TSS011982923.jpg&width=1400");
+      background-image: linear-gradient(90deg,#070707 0%,rgba(7,7,7,.82) 18%,rgba(7,7,7,.18) 66%,rgba(7,7,7,.22) 100%), linear-gradient(0deg,#070707 0%,transparent 30%,rgba(0,0,0,.16) 100%), url("https://d2q97jj8nilsnk.cloudfront.net/images/2017-Model-X-90D-Red-Multi-Coat.jpg");
       background-size:cover; background-position:center;
       transform: scale(1.04); animation: heroReveal 1.5s ease-out both;
     }
     .hero::after { content:""; position:absolute; z-index:-1; inset:auto 0 0; height:180px; background:linear-gradient(transparent,var(--black)); }
-    .hero-copy { max-width:640px; }
+    .hero-copy { max-width:640px; position:relative; z-index:2; }
+    .hero-copy::before { content:""; display:block; width:58px; height:3px; margin-bottom:22px; background:linear-gradient(90deg,var(--red-bright),transparent); box-shadow:0 0 22px rgba(240,42,62,.6); }
     .eyebrow { color:#e3a2a8; text-transform:uppercase; letter-spacing:.24em; font-size:.72rem; font-weight:700; }
     h1 { margin:16px 0 8px; font-size:clamp(3.5rem,9vw,7.6rem); line-height:.95; letter-spacing:-.075em; font-weight:850; }
     h1 span { color:var(--red-bright); }
     .hero-sub { max-width:430px; color:#d1cecc; font-size:clamp(1rem,2vw,1.2rem); margin:22px 0 30px; }
-    .button { display:inline-flex; align-items:center; justify-content:center; gap:12px; border:1px solid var(--red); background:var(--red); color:white; padding:13px 21px; font-size:.82rem; font-weight:750; letter-spacing:.07em; text-transform:uppercase; transition:transform .25s,background .25s; cursor:pointer; }
-    .button:hover { background:#ae1022; transform:translateY(-2px); }
+    .button { display:inline-flex; align-items:center; justify-content:center; gap:12px; border:1px solid var(--red); background:linear-gradient(135deg,#ef263b,#b90f24); color:white; padding:14px 22px; font-size:.8rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; transition:transform .25s,background .25s,box-shadow .25s; cursor:pointer; box-shadow:0 8px 24px rgba(215,25,45,.18); }
+    .button:hover { background:linear-gradient(135deg,#ff4053,#c70f27); transform:translateY(-3px); box-shadow:0 13px 30px rgba(215,25,45,.3); }
     .button.outline { background:transparent; border-color:rgba(255,255,255,.35); margin-left:10px; }
     .scroll-prompt { position:absolute; bottom:32px; left:50%; transform:translateX(-50%); display:grid; justify-items:center; gap:6px; color:#d2d0ce; font-size:.7rem; text-transform:uppercase; letter-spacing:.2em; }
     .scroll-prompt b { color:var(--red-bright); font-size:1.5rem; line-height:1; animation: nudge 1.7s ease-in-out infinite; }
     section { padding:110px 0; position:relative; }
-    .section-kicker { color:var(--red-bright); text-transform:uppercase; letter-spacing:.2em; font-size:.72rem; font-weight:800; }
+    .section-kicker { color:var(--red-bright); text-transform:uppercase; letter-spacing:.22em; font-size:.7rem; font-weight:850; }
+    .section-head h2 { text-shadow:0 8px 35px rgba(0,0,0,.45); }
     h2 { margin:10px 0 14px; font-size:clamp(2.2rem,5vw,4rem); line-height:1.05; letter-spacing:-.055em; }
     .section-intro { max-width:610px; color:var(--muted); margin:0; }
     .section-head { margin-bottom:42px; }
     .packages { background:linear-gradient(180deg,#090909,#111 50%,#090909); }
     .package-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
     .package {
-      position:relative; padding:28px; min-height:390px; border:1px solid var(--line); background:var(--panel);
-      overflow:hidden; transition:transform .35s,border-color .35s;
+      position:relative; padding:30px; min-height:390px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(145deg,rgba(30,30,30,.96),rgba(12,12,12,.98));
+      overflow:hidden; transition:transform .35s,border-color .35s,box-shadow .35s;
+      box-shadow:0 18px 45px rgba(0,0,0,.22);
     }
+    .package::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.12; background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.13) 3px 4px),repeating-linear-gradient(135deg,transparent 0 3px,rgba(0,0,0,.7) 3px 4px); mask-image:linear-gradient(135deg,#000,transparent 70%); }
     .package::before { content:""; position:absolute; inset:0 0 auto; height:3px; background:linear-gradient(90deg,transparent,var(--red),transparent); opacity:.8; }
-    .package:hover { transform:translateY(-7px); border-color:rgba(215,25,45,.65); }
-    .package.featured { background:linear-gradient(145deg,#1a1112,#101010 65%); border-color:rgba(215,25,45,.45); }
+    .package:hover { transform:translateY(-9px); border-color:rgba(240,42,62,.75); box-shadow:0 25px 60px rgba(0,0,0,.42),0 0 28px rgba(215,25,45,.09); }
+    .package.featured { background:linear-gradient(145deg,#241113,#111 68%); border-color:rgba(240,42,62,.58); box-shadow:0 22px 55px rgba(100,0,12,.16); }
+    .package.featured::before { height:4px; box-shadow:0 0 20px rgba(240,42,62,.55); }
     .package-label { color:#aaa; font-size:.7rem; text-transform:uppercase; letter-spacing:.18em; }
     .package h3 { font-size:1.4rem; margin:12px 0 2px; }
     .price { font-size:2.8rem; font-weight:850; letter-spacing:-.06em; margin:8px 0 20px; }
@@ -91,13 +99,14 @@
     .package li::before { content:"+"; position:absolute; left:0; color:var(--red-bright); font-weight:800; }
     .package .button { margin-top:24px; width:100%; }
     .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
-    .about-visual { min-height:430px; position:relative; overflow:hidden; border:1px solid var(--line); background:radial-gradient(ellipse at 50% 35%,#333,#121212 65%); }
-    .about-visual::before { content:""; position:absolute; inset:12%; border:1px solid rgba(255,255,255,.12); background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 1px,transparent 1px 6px); }
-    .about-visual::after { content:"IX"; position:absolute; inset:0; display:grid; place-items:center; color:rgba(255,255,255,.06); font-size:clamp(8rem,18vw,15rem); font-weight:900; letter-spacing:-.1em; }
+    .about-visual { min-height:470px; position:relative; overflow:hidden; border:1px solid rgba(255,255,255,.18); background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.72)),url("https://images.unsplash.com/photo-1662316208133-55e8e16f89fb?auto=format&fit=crop&fm=jpg&q=85&w=1500") center/cover; box-shadow:0 25px 65px rgba(0,0,0,.38); }
+    .about-visual::before { content:""; position:absolute; inset:0; background:linear-gradient(135deg,rgba(0,0,0,.05),rgba(0,0,0,.2)),repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),repeating-linear-gradient(135deg,rgba(0,0,0,.22) 0 1px,transparent 1px 4px); }
+    .about-visual::after { content:"INTERIORX  /  DETAIL-FOCUSED"; position:absolute; left:24px; bottom:24px; padding:10px 14px; border:1px solid rgba(255,255,255,.32); background:rgba(0,0,0,.58); color:#fff; font-size:.68rem; font-weight:800; letter-spacing:.2em; backdrop-filter:blur(12px); }
     .about-copy p { color:var(--muted); }
     .about-copy .signature { color:#fff; font-weight:700; }
     .service { background:linear-gradient(130deg,#141414,#090909 60%); }
-    .service-box { display:grid; grid-template-columns:1fr minmax(280px,.8fr); gap:50px; align-items:center; padding:clamp(26px,5vw,55px); border:1px solid var(--line); background:var(--leather); }
+    .service-box { display:grid; grid-template-columns:1fr minmax(280px,.8fr); gap:50px; align-items:center; padding:clamp(26px,5vw,55px); border:1px solid rgba(255,255,255,.16); background:linear-gradient(135deg,rgba(20,20,20,.97),rgba(8,8,8,.98)); position:relative; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.28); }
+    .service-box::after { content:""; position:absolute; inset:0; pointer-events:none; opacity:.12; background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.12) 3px 4px),repeating-linear-gradient(135deg,transparent 0 3px,rgba(0,0,0,.8) 3px 4px); }
     .service-form { display:flex; gap:9px; }
     input,select { width:100%; background:#080808; color:#fff; border:1px solid #444; border-radius:0; padding:14px 13px; outline:none; }
     input:focus,select:focus { border-color:var(--red-bright); }
@@ -106,10 +115,11 @@
     .booking-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
     .field { display:grid; gap:7px; }
     .field label { color:#c7c4c2; font-size:.78rem; }
-    .booking-panel { max-width:800px; padding:30px; background:var(--panel); border:1px solid var(--line); }
+    .booking-panel { max-width:800px; padding:34px; background:linear-gradient(145deg,#1b1b1b,#0d0d0d); border:1px solid rgba(255,255,255,.15); box-shadow:0 24px 60px rgba(0,0,0,.28); position:relative; }
+    .booking-panel::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.1; background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.12) 3px 4px),repeating-linear-gradient(135deg,transparent 0 3px,rgba(0,0,0,.8) 3px 4px); }
     .booking-panel .button { margin-top:20px; }
     .booking-status { color:#f2b8be; margin:14px 0 0; min-height:24px; font-size:.88rem; }
-    .contact { text-align:center; background:linear-gradient(180deg,#111,#080808); }
+    .contact { text-align:center; background:radial-gradient(ellipse at 50% 0,rgba(215,25,45,.12),transparent 58%),linear-gradient(180deg,#111,#080808); border-top:1px solid rgba(255,255,255,.05); }
     .contact p { color:var(--muted); }
     .contact a.email { color:#fff; border-bottom:1px solid var(--red); padding-bottom:4px; }
     footer { border-top:1px solid var(--line); padding:25px 0; color:#777; font-size:.76rem; }
@@ -159,7 +169,7 @@
         <div class="hero-copy">
           <div class="eyebrow">A cleaner drive starts here</div>
           <h1>Interior<span>X</span></h1>
-          <p class="hero-sub">Premium-feeling interior car cleaning, with straightforward packages and care in every detail.</p>
+          <p class="hero-sub">Premium interior car cleaning. Thoughtful details, a fresh cabin, and care in every clean.</p>
           <a class="button" href="#packages">Explore Packages <span aria-hidden="true">↘</span></a>
           <a class="button outline" href="#about">Our Story</a>
         </div>
@@ -199,7 +209,7 @@
 
     <section id="about">
       <div class="wrap about-grid">
-        <div class="about-visual reveal" role="img" aria-label="Abstract dark leather-inspired InteriorX brand graphic"></div>
+        <div class="about-visual reveal" role="img" aria-label="Premium dark leather car interior with modern dashboard and seats"></div>
         <div class="about-copy reveal">
           <div class="section-kicker">The person behind InteriorX</div>
           <h2>Built from a passion for cars.</h2>
