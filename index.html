@@ -193,6 +193,12 @@
     .admin-request-season::before { top:3px; left:8px; }
     .admin-request-season::after { right:8px; bottom:0; }
     .admin-list { display:grid; gap:12px; margin-top:18px; }
+    .admin-earnings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0 20px; }
+    .admin-earning-card { padding:16px; border:1px solid rgba(255,255,255,.14); background:linear-gradient(145deg,#191919,#101010); }
+    .admin-earning-card span { display:block; color:#aaa; font-size:.78rem; margin-bottom:7px; }
+    .admin-earning-card strong { font-size:1.55rem; letter-spacing:-.03em; }
+    .admin-tip-control { display:flex; align-items:center; gap:9px; margin-top:12px; color:#ddd; font-size:.84rem; }
+    .admin-tip-control input { width:115px; max-width:45%; padding:8px 10px; border:1px solid #555; background:#090909; color:#fff; }
     .admin-item { padding:17px; border:1px solid rgba(255,255,255,.13); background:#151515; }
     .admin-item h3 { margin:0 0 8px; font-size:1.05rem; }
     .admin-item p { margin:4px 0; color:#c4c1bf; font-size:.88rem; overflow-wrap:anywhere; }
@@ -216,6 +222,7 @@
     .reveal.visible { opacity:1; transform:translateY(0); }
     @keyframes heroReveal { from { opacity:.35; transform:scale(1.1); } to { opacity:1; transform:scale(1.04); } }
     @keyframes nudge { 0%,100% { transform:translateY(0); } 50% { transform:translateY(7px); } }
+    @media (max-width:650px) { .admin-earnings { grid-template-columns:1fr; } }
     @media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; } .reveal { opacity:1; transform:none; } }
     @media (max-width:800px) {
       .nav-links { display:none; position:absolute; top:76px; left:0; right:0; padding:18px 22px 22px; background:#111; border-bottom:1px solid var(--line); flex-direction:column; align-items:stretch; }
@@ -399,6 +406,11 @@
         <div class="admin-top">
           <p class="admin-muted">Manage requests, completed work, and daily notes.</p>
           <button class="admin-secondary" id="adminLogout" type="button">Lock admin</button>
+        </div>
+        <div class="admin-earnings" aria-live="polite">
+          <div class="admin-earning-card"><span>Total earnings · CAD</span><strong id="adminEarningsTotal">$0.00</strong></div>
+          <div class="admin-earning-card"><span>Service revenue</span><strong id="adminServiceRevenue">$0.00</strong></div>
+          <div class="admin-earning-card"><span>Tips received</span><strong id="adminTipsTotal">$0.00</strong></div>
         </div>
         <div class="admin-tabs" role="tablist">
           <button class="admin-tab active" data-admin-tab="requests" type="button">Requests</button>
@@ -839,6 +851,22 @@
       parent.appendChild(node);
       return node;
     }
+    const packagePrices = { 'Basic Vacuum':15, 'Interior Refresh':25, 'Full Interior Clean':35 };
+    const conditionPrices = { Light:0, Average:5, Heavy:10 };
+    function appointmentServiceAmount(item) {
+      return (packagePrices[item.package_name] || 0) + (conditionPrices[item.vehicle_condition] || 0);
+    }
+    function formatCAD(amount) {
+      return new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(Number(amount || 0));
+    }
+    function renderAdminEarnings() {
+      const completed = adminAppointments.filter(item => item.status === 'completed');
+      const service = completed.reduce((sum,item) => sum + appointmentServiceAmount(item),0);
+      const tips = completed.reduce((sum,item) => sum + Number(item.tip_amount || 0),0);
+      document.getElementById('adminEarningsTotal').textContent = formatCAD(service + tips);
+      document.getElementById('adminServiceRevenue').textContent = formatCAD(service);
+      document.getElementById('adminTipsTotal').textContent = formatCAD(tips);
+    }
     function appointmentCard(item, includeActions) {
       const card = document.createElement('article');
       card.className = 'admin-item';
@@ -847,18 +875,30 @@
       addAdminText(card,'p','Vehicle: ' + item.vehicle_year + ' ' + item.vehicle_make + ' ' + item.vehicle_model);
       addAdminText(card,'p','Package: ' + item.package_name);
       addAdminText(card,'p','Vehicle condition: ' + (item.vehicle_condition || 'Not provided'));
+      addAdminText(card,'p',(item.status === 'completed' ? 'Service total: ' : 'Estimated service total: ') + formatCAD(appointmentServiceAmount(item)));
+      if (item.status === 'completed') addAdminText(card,'p','Tip: ' + formatCAD(Number(item.tip_amount || 0)));
       addAdminText(card,'p','Estimated time (estimate only): ' + (item.estimated_duration_minutes || 60) + ' minutes');
       addAdminText(card,'p','Location: ' + item.service_location);
       addAdminText(card,'p','Requested: ' + item.requested_date + ' at ' + item.requested_time);
       if (item.customer_notes) addAdminText(card,'p','Notes: ' + item.customer_notes);
       if (includeActions) {
+        const tipRow = document.createElement('label');
+        tipRow.className = 'admin-tip-control';
+        tipRow.appendChild(document.createTextNode('Tip amount (CAD)'));
+        const tipInput = document.createElement('input');
+        tipInput.type = 'number'; tipInput.min = '0'; tipInput.max = '10000'; tipInput.step = '0.01';
+        tipInput.inputMode = 'decimal'; tipInput.placeholder = '0.00';
+        tipInput.value = Number(item.tip_amount || 0).toFixed(2);
+        tipInput.setAttribute('aria-label','Tip amount in Canadian dollars');
+        tipRow.appendChild(tipInput);
+        card.appendChild(tipRow);
         const actions = document.createElement('div');
         actions.className = 'admin-actions';
         [['accepted','Accept','primary'],['declined','Decline',''],['completed','Mark completed','']].forEach(([status,label,style]) => {
           const button = document.createElement('button');
           button.type = 'button'; button.textContent = label;
           if (style) button.className = style;
-          button.addEventListener('click', () => updateAppointmentStatus(item.id,status,button));
+          button.addEventListener('click', () => updateAppointmentStatus(item.id,status,button,status === 'completed' ? tipInput.value : undefined));
           actions.appendChild(button);
         });
         card.appendChild(actions);
@@ -871,6 +911,7 @@
       try {
         const result = await adminApi('listAppointments');
         adminAppointments = result.appointments || [];
+        renderAdminEarnings();
         renderAdminRequests();
         renderAdminHistory();
         renderAdminCalendar();
@@ -894,10 +935,19 @@
       if (!rows.length) return addAdminText(list,'p','No appointments found for this month.','admin-muted');
       rows.forEach(item => list.appendChild(appointmentCard(item,false)));
     }
-    async function updateAppointmentStatus(id,status,button) {
+    async function updateAppointmentStatus(id,status,button,tipAmount) {
+      if (status === 'completed') {
+        const tip = Number(tipAmount);
+        if (!Number.isFinite(tip) || tip < 0 || tip > 10000 || Math.round(tip * 100) !== tip * 100) {
+          alert('Enter a valid tip amount from $0 to $10,000 with up to two decimal places.');
+          return;
+        }
+      }
       button.disabled = true;
       try {
-        await adminApi('updateStatus',{id,status});
+        const payload = {id,status};
+        if (status === 'completed') payload.tip_amount = Number(tipAmount);
+        await adminApi('updateStatus',payload);
         await loadAdminAppointments();
       } catch (error) {
         alert(error.message);
