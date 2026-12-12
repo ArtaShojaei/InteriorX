@@ -205,6 +205,12 @@
     .admin-search .admin-muted { margin:6px 0 0; }
     body.theme-light .admin-search input { background:#fff; color:#171717; border-color:#ccc; }
     .admin-earnings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0 20px; }
+    .admin-monthly-earnings { margin:8px 0 22px; padding:16px; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.025); }
+    .admin-monthly-heading { display:flex; align-items:end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .admin-monthly-heading h3 { margin:4px 0 0; }
+    .admin-monthly-heading .field { min-width:190px; }
+    .admin-monthly-earnings .admin-earnings { margin-bottom:8px; }
+    body.theme-light .admin-monthly-earnings { background:#fff; border-color:#ddd; }
     .admin-earning-card { padding:16px; border:1px solid rgba(255,255,255,.14); background:linear-gradient(145deg,#191919,#101010); }
     .admin-earning-card span { display:block; color:#aaa; font-size:.78rem; margin-bottom:7px; }
     .admin-earning-card strong { font-size:1.55rem; letter-spacing:-.03em; }
@@ -604,6 +610,18 @@
           <div class="admin-earning-card"><span>Service revenue</span><strong id="adminServiceRevenue">$0.00</strong></div>
           <div class="admin-earning-card"><span>Tips received</span><strong id="adminTipsTotal">$0.00</strong></div>
         </div>
+        <section class="admin-monthly-earnings" aria-label="Monthly earnings">
+          <div class="admin-monthly-heading">
+            <div><div class="section-kicker">Earnings report</div><h3>See earnings by month</h3></div>
+            <label class="field" for="earningsMonth"><span>Select month</span><input id="earningsMonth" type="month"></label>
+          </div>
+          <div class="admin-earnings" aria-live="polite">
+            <div class="admin-earning-card"><span>Monthly earnings · CAD</span><strong id="monthlyEarningsTotal">$0.00</strong></div>
+            <div class="admin-earning-card"><span>Monthly service revenue</span><strong id="monthlyServiceRevenue">$0.00</strong></div>
+            <div class="admin-earning-card"><span>Monthly tips</span><strong id="monthlyTipsTotal">$0.00</strong></div>
+          </div>
+          <p class="admin-muted" id="monthlyJobsCount">0 completed jobs this month.</p>
+        </section>
         <div class="admin-tabs" role="tablist">
           <button class="admin-tab active" data-admin-tab="requests" type="button">Requests</button>
           <button class="admin-tab" data-admin-tab="history" type="button">Job History</button>
@@ -1086,6 +1104,16 @@
       document.getElementById('adminEarningsTotal').textContent = formatCAD(service + tips);
       document.getElementById('adminServiceRevenue').textContent = formatCAD(service);
       document.getElementById('adminTipsTotal').textContent = formatCAD(tips);
+
+      const monthInput = document.getElementById('earningsMonth');
+      const month = monthInput.value;
+      const monthly = completed.filter(item => String(item.requested_date || '').startsWith(month));
+      const monthlyService = monthly.reduce((sum,item) => sum + appointmentServiceAmount(item),0);
+      const monthlyTips = monthly.reduce((sum,item) => sum + Number(item.tip_amount || 0),0);
+      document.getElementById('monthlyEarningsTotal').textContent = formatCAD(monthlyService + monthlyTips);
+      document.getElementById('monthlyServiceRevenue').textContent = formatCAD(monthlyService);
+      document.getElementById('monthlyTipsTotal').textContent = formatCAD(monthlyTips);
+      document.getElementById('monthlyJobsCount').textContent = monthly.length + (monthly.length === 1 ? ' completed job this month.' : ' completed jobs this month.');
     }
     function appointmentCard(item, includeActions) {
       const card = document.createElement('article');
@@ -1156,6 +1184,9 @@
       pending.forEach(item => list.appendChild(appointmentCard(item,true)));
     }
     document.getElementById('adminRequestPhoneSearch').addEventListener('input', renderAdminRequests);
+    const earningsMonthInput = document.getElementById('earningsMonth');
+    earningsMonthInput.value = new Date().toISOString().slice(0,7);
+    earningsMonthInput.addEventListener('change', renderAdminEarnings);
     function renderAdminHistory() {
       const list = document.getElementById('adminHistoryList');
       if (!list) return;
