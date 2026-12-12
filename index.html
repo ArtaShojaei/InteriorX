@@ -137,7 +137,38 @@
     .booking-calendar-wrap[data-season="summer"] { border-color:rgba(245,205,100,.3); }
     .booking-calendar-wrap[data-season="christmas"] { border-color:rgba(220,65,75,.5); box-shadow:inset 0 0 24px rgba(80,130,210,.08); }
     .booking-calendar-wrap[data-season="halloween"] { border-color:rgba(220,130,55,.5); }
+
     .booking-status { color:#f2b8be; margin:14px 0 0; min-height:24px; font-size:.88rem; }
+    .admin-link { color:#888; border:0; background:none; padding:6px 0; cursor:pointer; font-size:.75rem; text-decoration:underline; text-underline-offset:4px; }
+    .admin-overlay[hidden] { display:none; }
+    .admin-overlay { position:fixed; z-index:100; inset:0; padding:24px; display:grid; place-items:center; background:rgba(0,0,0,.88); backdrop-filter:blur(12px); overflow:auto; }
+    .admin-card { width:min(920px,100%); max-height:min(90vh,900px); overflow:auto; padding:clamp(20px,4vw,34px); border:1px solid rgba(255,255,255,.18); background:linear-gradient(145deg,#1b1b1b,#090909); box-shadow:0 28px 90px rgba(0,0,0,.65); position:relative; }
+    .admin-card h2 { font-size:clamp(1.8rem,4vw,2.8rem); margin:8px 0 12px; }
+    .admin-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:22px; }
+    .admin-close { background:transparent; color:#fff; border:1px solid #555; padding:8px 12px; cursor:pointer; }
+    .admin-tabs { display:flex; gap:8px; flex-wrap:wrap; border-bottom:1px solid var(--line); margin:20px 0; }
+    .admin-tab { border:0; border-bottom:2px solid transparent; background:none; color:#aaa; padding:11px 14px; cursor:pointer; }
+    .admin-tab.active { color:#fff; border-color:var(--red-bright); }
+    .admin-panel[hidden], .admin-view[hidden] { display:none; }
+    .admin-request-season { position:relative; padding:14px; border:1px solid rgba(255,255,255,.16); background:#0b0b0b; }
+    .admin-request-season::before,.admin-request-season::after { content:attr(data-season-decoration); position:absolute; pointer-events:none; color:rgba(255,255,255,.38); font-size:1rem; letter-spacing:.3em; }
+    .admin-request-season::before { top:3px; left:8px; }
+    .admin-request-season::after { right:8px; bottom:0; }
+    .admin-list { display:grid; gap:12px; margin-top:18px; }
+    .admin-item { padding:17px; border:1px solid rgba(255,255,255,.13); background:#151515; }
+    .admin-item h3 { margin:0 0 8px; font-size:1.05rem; }
+    .admin-item p { margin:4px 0; color:#c4c1bf; font-size:.88rem; overflow-wrap:anywhere; }
+    .admin-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .admin-actions button,.admin-secondary { border:1px solid #555; color:#fff; background:#202020; padding:9px 13px; cursor:pointer; }
+    .admin-actions button.primary { background:var(--red); border-color:var(--red); }
+    .admin-actions button:disabled { opacity:.5; cursor:wait; }
+    .admin-muted { color:#aaa; font-size:.85rem; }
+    .admin-note-area { min-height:220px; margin-top:12px; }
+    .admin-login { max-width:380px; margin:25px auto; text-align:center; }
+    .admin-login input { text-align:center; letter-spacing:.45em; font-size:1.5rem; max-width:220px; }
+    .admin-status { color:#f2b8be; min-height:24px; font-size:.88rem; }
+    .admin-toolbar { display:flex; gap:10px; align-items:end; flex-wrap:wrap; margin:12px 0; }
+    .admin-toolbar .field { min-width:180px; }
     .contact { text-align:center; background:radial-gradient(ellipse at 50% 0,rgba(215,25,45,.12),transparent 58%),linear-gradient(180deg,#111,#080808); border-top:1px solid rgba(255,255,255,.05); }
     .contact p { color:var(--muted); }
     .contact a.email { color:#fff; border-bottom:1px solid var(--red); padding-bottom:4px; }
@@ -305,7 +336,57 @@
     </section>
   </main>
 
-  <footer><div class="wrap"><span class="brand">INTERIOR<span>X</span></span><span>© <span id="yearNow"></span> InteriorX. All rights reserved.</span><span>Independent car-cleaning service.</span></div></footer>
+  <div class="admin-overlay" id="adminOverlay" hidden>
+    <div class="admin-card" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="admin-top">
+        <div><div class="section-kicker">InteriorX private area</div><h2 id="adminTitle">Admin Access</h2></div>
+        <button class="admin-close" id="adminClose" type="button" aria-label="Close admin panel">Close ✕</button>
+      </div>
+      <div class="admin-view" id="adminLoginView">
+        <div class="admin-login">
+          <div class="eyebrow">Owner access</div>
+          <p class="admin-muted">Enter your 4-digit PIN to manage appointment requests.</p>
+          <form id="adminLoginForm">
+            <input id="adminPin" type="password" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" minlength="4" maxlength="4" aria-label="Four digit admin PIN" placeholder="••••" required>
+            <div><button class="button" type="submit">Unlock admin</button></div>
+          </form>
+          <p class="admin-status" id="adminLoginStatus" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="admin-view" id="adminDashboardView" hidden>
+        <div class="admin-top">
+          <p class="admin-muted">Manage requests, completed work, and daily notes.</p>
+          <button class="admin-secondary" id="adminLogout" type="button">Lock admin</button>
+        </div>
+        <div class="admin-tabs" role="tablist">
+          <button class="admin-tab active" data-admin-tab="requests" type="button">Requests</button>
+          <button class="admin-tab" data-admin-tab="history" type="button">Job History</button>
+          <button class="admin-tab" data-admin-tab="notes" type="button">Daily Notes</button>
+        </div>
+        <section class="admin-panel" id="adminPanelRequests">
+          <div class="section-kicker">Booking calendar</div>
+          <h2>Appointment requests</h2>
+          <div class="admin-request-season" id="adminRequestsSeason" data-season-decoration="✦ ❄ ✦">
+            <p class="admin-muted">New requests appear here. Accept or decline each request.</p>
+            <div class="admin-list" id="adminRequestsList"></div>
+          </div>
+        </section>
+        <section class="admin-panel" id="adminPanelHistory" hidden>
+          <div class="section-kicker">Past appointments</div><h2>Job History</h2>
+          <div class="admin-toolbar"><label class="field" for="historyMonth"><span>Browse by month</span><input id="historyMonth" type="month"></label></div>
+          <div class="admin-list" id="adminHistoryList"></div>
+        </section>
+        <section class="admin-panel" id="adminPanelNotes" hidden>
+          <div class="section-kicker">Owner workspace</div><h2>Daily Notes</h2>
+          <div class="admin-toolbar"><label class="field" for="noteDate"><span>Choose a date</span><input id="noteDate" type="date"></label></div>
+          <textarea class="admin-note-area" id="noteText" maxlength="10000" placeholder="Write your notes for this date…"></textarea>
+          <div class="admin-actions"><button class="primary" id="saveNote" type="button">Save note</button></div>
+          <p class="admin-status" id="noteStatus" aria-live="polite"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <footer><div class="wrap"><span class="brand">INTERIOR<span>X</span></span><span>© <span id="yearNow"></span> InteriorX. All rights reserved.</span><span>Independent car-cleaning service.</span><button class="admin-link" id="openAdmin" type="button">Admin access</button></div></footer>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -410,6 +491,186 @@
       }
     });
     document.getElementById('yearNow').textContent = new Date().getFullYear();
+
+    const ADMIN_FUNCTION_URL = SUPABASE_URL + '/functions/v1/interiorx-admin';
+    const adminOverlay = document.getElementById('adminOverlay');
+    const adminLoginView = document.getElementById('adminLoginView');
+    const adminDashboardView = document.getElementById('adminDashboardView');
+    const adminLoginStatus = document.getElementById('adminLoginStatus');
+    const adminPin = document.getElementById('adminPin');
+    let adminToken = sessionStorage.getItem('interiorx_admin_token') || '';
+    let adminAppointments = [];
+
+    async function adminApi(action, payload = {}) {
+      const headers = { 'Content-Type':'application/json', 'apikey':SUPABASE_PUBLISHABLE_KEY };
+      if (adminToken) headers.Authorization = 'Bearer ' + adminToken;
+      const response = await fetch(ADMIN_FUNCTION_URL, {
+        method:'POST', headers, body:JSON.stringify({ action, ...payload })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 401 && action !== 'login') lockAdmin();
+        throw new Error(result.error || 'Something went wrong.');
+      }
+      return result;
+    }
+
+    function showAdmin() {
+      adminOverlay.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (adminToken) {
+        adminLoginView.hidden = true;
+        adminDashboardView.hidden = false;
+        loadAdminAppointments();
+      } else {
+        adminLoginView.hidden = false;
+        adminDashboardView.hidden = true;
+        adminPin.focus();
+      }
+    }
+    function hideAdmin() {
+      adminOverlay.hidden = true;
+      document.body.style.overflow = '';
+    }
+    function lockAdmin() {
+      adminToken = '';
+      sessionStorage.removeItem('interiorx_admin_token');
+      adminLoginView.hidden = false;
+      adminDashboardView.hidden = true;
+      adminPin.value = '';
+    }
+    document.getElementById('openAdmin').addEventListener('click', showAdmin);
+    document.getElementById('adminClose').addEventListener('click', hideAdmin);
+    adminOverlay.addEventListener('click', event => { if (event.target === adminOverlay) hideAdmin(); });
+    document.getElementById('adminLogout').addEventListener('click', lockAdmin);
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      adminLoginStatus.textContent = 'Checking PIN…';
+      try {
+        const result = await adminApi('login', { pin:adminPin.value });
+        adminToken = result.token;
+        sessionStorage.setItem('interiorx_admin_token', adminToken);
+        adminLoginView.hidden = true;
+        adminDashboardView.hidden = false;
+        adminPin.value = '';
+        adminLoginStatus.textContent = '';
+        await loadAdminAppointments();
+      } catch (error) {
+        adminLoginStatus.textContent = error.message;
+      }
+    });
+
+    function setAdminTab(tab) {
+      document.querySelectorAll('[data-admin-tab]').forEach(button => button.classList.toggle('active', button.dataset.adminTab === tab));
+      ['requests','history','notes'].forEach(name => {
+        document.getElementById('adminPanel' + name[0].toUpperCase() + name.slice(1)).hidden = name !== tab;
+      });
+      if (tab === 'notes') loadDailyNote();
+      if (tab === 'history') renderAdminHistory();
+    }
+    document.querySelectorAll('[data-admin-tab]').forEach(button => button.addEventListener('click', () => setAdminTab(button.dataset.adminTab)));
+
+    function addAdminText(parent, tag, text, className = '') {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      node.textContent = text == null ? '' : String(text);
+      parent.appendChild(node);
+      return node;
+    }
+    function appointmentCard(item, includeActions) {
+      const card = document.createElement('article');
+      card.className = 'admin-item';
+      addAdminText(card,'h3',item.customer_name + ' · ' + item.status.toUpperCase());
+      addAdminText(card,'p','Phone: ' + item.phone);
+      addAdminText(card,'p','Vehicle: ' + item.vehicle_year + ' ' + item.vehicle_make + ' ' + item.vehicle_model);
+      addAdminText(card,'p','Package: ' + item.package_name);
+      addAdminText(card,'p','Location: ' + item.service_location);
+      addAdminText(card,'p','Requested: ' + item.requested_date + ' at ' + item.requested_time);
+      if (item.customer_notes) addAdminText(card,'p','Notes: ' + item.customer_notes);
+      if (includeActions) {
+        const actions = document.createElement('div');
+        actions.className = 'admin-actions';
+        [['accepted','Accept','primary'],['declined','Decline',''],['completed','Mark completed','']].forEach(([status,label,style]) => {
+          const button = document.createElement('button');
+          button.type = 'button'; button.textContent = label;
+          if (style) button.className = style;
+          button.addEventListener('click', () => updateAppointmentStatus(item.id,status,button));
+          actions.appendChild(button);
+        });
+        card.appendChild(actions);
+      }
+      return card;
+    }
+    async function loadAdminAppointments() {
+      const list = document.getElementById('adminRequestsList');
+      list.replaceChildren(addAdminText(document.createElement('div'),'p','Loading requests…','admin-muted'));
+      try {
+        const result = await adminApi('listAppointments');
+        adminAppointments = result.appointments || [];
+        renderAdminRequests();
+        renderAdminHistory();
+      } catch (error) {
+        list.replaceChildren(addAdminText(document.createElement('div'),'p',error.message,'admin-status'));
+      }
+    }
+    function renderAdminRequests() {
+      const list = document.getElementById('adminRequestsList');
+      list.replaceChildren();
+      const pending = adminAppointments.filter(item => item.status === 'pending');
+      if (!pending.length) return addAdminText(list,'p','No new appointment requests yet.','admin-muted');
+      pending.forEach(item => list.appendChild(appointmentCard(item,true)));
+    }
+    function renderAdminHistory() {
+      const list = document.getElementById('adminHistoryList');
+      if (!list) return;
+      list.replaceChildren();
+      const month = document.getElementById('historyMonth').value;
+      const rows = adminAppointments.filter(item => item.status !== 'pending' && (!month || item.requested_date.startsWith(month)));
+      if (!rows.length) return addAdminText(list,'p','No appointments found for this month.','admin-muted');
+      rows.forEach(item => list.appendChild(appointmentCard(item,false)));
+    }
+    async function updateAppointmentStatus(id,status,button) {
+      button.disabled = true;
+      try {
+        await adminApi('updateStatus',{id,status});
+        await loadAdminAppointments();
+      } catch (error) {
+        alert(error.message);
+        button.disabled = false;
+      }
+    }
+    document.getElementById('historyMonth').addEventListener('change',renderAdminHistory);
+
+    const noteDate = document.getElementById('noteDate');
+    const noteText = document.getElementById('noteText');
+    const noteStatus = document.getElementById('noteStatus');
+    const currentLocalDate = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    noteDate.value = currentLocalDate;
+    async function loadDailyNote() {
+      noteStatus.textContent = 'Loading note…';
+      try {
+        const result = await adminApi('getNote',{date:noteDate.value});
+        noteText.value = result.note ? result.note.note : '';
+        noteStatus.textContent = result.note ? 'Saved note loaded. You can edit it.' : 'No note saved for this date yet.';
+      } catch (error) {
+        noteStatus.textContent = error.message;
+      }
+    }
+    noteDate.addEventListener('change',loadDailyNote);
+    document.getElementById('saveNote').addEventListener('click',async () => {
+      noteStatus.textContent = 'Saving…';
+      try {
+        await adminApi('saveNote',{date:noteDate.value,note:noteText.value});
+        noteStatus.textContent = 'Note saved.';
+      } catch (error) {
+        noteStatus.textContent = error.message;
+      }
+    });
+
+    const adminSeason = document.getElementById('adminRequestsSeason');
+    adminSeason.dataset.seasonDecoration = seasonConfig.decoration;
+    adminSeason.dataset.season = seasonConfig.season;
   </script>
 </body>
 </html>
