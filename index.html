@@ -519,8 +519,8 @@
 
     const phoneInput = document.getElementById('phone');
     phoneInput.addEventListener('input', () => {
-      const digitsBeforeCaret = phoneInput.value.slice(0, phoneInput.selectionStart || 0).replace(/\\D/g, '').length;
-      const digits = phoneInput.value.replace(/\\D/g, '').slice(0, 10);
+      const digitsBeforeCaret = phoneInput.value.slice(0, phoneInput.selectionStart || 0).replace(/\D/g, '').length;
+      const digits = phoneInput.value.replace(/\D/g, '').slice(0, 10);
       let formatted = digits;
       if (digits.length > 6) formatted = digits.slice(0,3) + '-' + digits.slice(3,6) + '-' + digits.slice(6);
       else if (digits.length > 3) formatted = digits.slice(0,3) + '-' + digits.slice(3);
