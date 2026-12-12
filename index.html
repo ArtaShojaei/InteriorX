@@ -175,6 +175,11 @@
     .availability-chip button { background:none; color:#f2b8be; border:0; cursor:pointer; text-decoration:underline; }
     @media(max-width:520px) { .calendar-day { min-height:40px; padding:6px 2px; font-size:.82rem; } .hours-row { grid-template-columns:1fr 1fr; } .hours-row strong { grid-column:1/-1; } }
 
+    .booking-success { text-align:center; padding:clamp(28px,6vw,56px) 22px; border:1px solid rgba(215,25,45,.38); background:linear-gradient(145deg,rgba(215,25,45,.10),rgba(255,255,255,.025)); border-radius:16px; }
+    .booking-success-mark { width:62px; height:62px; margin:0 auto 18px; display:grid; place-items:center; border-radius:50%; background:rgba(215,25,45,.16); color:#ff5265; font-size:30px; font-weight:800; }
+    .booking-success h3 { margin:0 0 12px; font-size:clamp(1.6rem,4vw,2.2rem); }
+    .booking-success p { max-width:560px; margin:0 auto 22px; color:#c8c8c8; line-height:1.7; }
+    .booking-success .button { display:inline-flex; justify-content:center; }
     .booking-status { color:#f2b8be; margin:14px 0 0; min-height:24px; font-size:.88rem; }
     .admin-link { color:#888; border:0; background:none; padding:6px 0; cursor:pointer; font-size:.75rem; text-decoration:underline; text-underline-offset:4px; }
     .admin-overlay[hidden] { display:none; }
@@ -371,6 +376,12 @@
             <p class="booking-status" id="bookingStatus" aria-live="polite"></p>
             <p class="form-note">Your contact and vehicle details are used to manage this appointment request.</p>
           </form>
+          <div class="booking-success" id="bookingSuccess" hidden role="status" aria-live="polite">
+            <div class="booking-success-mark" aria-hidden="true">✓</div>
+            <h3>Request received!</h3>
+            <p>Your appointment request has been submitted. I’ll review your selected date and time. If that time isn’t available, I’ll call you so you can choose a different day or time. Your appointment is not confirmed until it has been reviewed and accepted.</p>
+            <a class="button" href="#home" id="bookingBackHome">Back to home page</a>
+          </div>
         </div>
       </div>
     </section>
@@ -722,6 +733,12 @@
     }));
     loadBookingAvailability();
 
+    const bookingForm = document.getElementById('bookingForm');
+    const bookingSuccess = document.getElementById('bookingSuccess');
+    document.getElementById('bookingBackHome').addEventListener('click', () => {
+      bookingSuccess.hidden = true;
+      bookingForm.hidden = false;
+    });
     document.getElementById('bookingForm').addEventListener('submit', async event => {
       event.preventDefault();
       const form = event.currentTarget;
@@ -750,10 +767,12 @@
           requested_time:String(data.get('requestedTime')),
           customer_notes:String(data.get('customerNotes')||'').trim()
         }});
-        status.textContent='Your appointment request has been sent! InteriorX will contact you to confirm the booking.';
         form.reset(); requestedDate.value=''; requestedTime.value='';
         renderBookingCalendar();renderBookingTimes();
         await loadBookingAvailability();
+        form.hidden = true;
+        bookingSuccess.hidden = false;
+        bookingSuccess.scrollIntoView({behavior:'smooth',block:'center'});
       } catch(error) {
         status.textContent=error.message;
         await loadBookingAvailability();
