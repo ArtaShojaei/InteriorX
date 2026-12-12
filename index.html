@@ -346,7 +346,7 @@
               <div class="calendar-grid" id="bookingCalendarGrid" aria-label="Choose an appointment date"></div>
               <p class="calendar-hint" id="bookingCalendarHint">Choose a date to see available start times.</p>
               <div class="time-choices" id="bookingTimeChoices"></div>
-              <p class="form-note">Appointment length is estimated from your package and vehicle condition. Your request is not confirmed until InteriorX accepts it. All appointments must finish by 8:00 PM.</p>
+              <p class="form-note">Estimated times: Basic Vacuum 30 minutes, Interior Refresh 1 hour, Full Interior Clean 1 hour 30 minutes. These are estimates only; actual time may vary depending on your vehicle's condition. Your request is not confirmed until InteriorX accepts it. All appointments must finish by 8:00 PM.</p>
             </div>
             <div class="field" style="margin-top:14px"><label for="customerNotes">Additional notes (optional)</label><textarea id="customerNotes" name="customerNotes" rows="3" maxlength="1000" placeholder="Anything we should know about your vehicle or location?"></textarea></div>
             <button class="button" type="submit">Request appointment</button>
@@ -541,7 +541,7 @@
     const todayDate = new Date();
     const localToday = dateKey(todayDate);
     const durationFor = (packageName, condition) => {
-      const base = { 'Basic Vacuum':60, 'Interior Refresh':90, 'Full Interior Clean':120 };
+      const base = { 'Basic Vacuum':30, 'Interior Refresh':60, 'Full Interior Clean':90 };
       const extra = { Light:0, Average:30, Heavy:60 };
       return (base[packageName] || 0) + (extra[condition] ?? 0);
     };
@@ -796,7 +796,7 @@
       addAdminText(card,'p','Vehicle: ' + item.vehicle_year + ' ' + item.vehicle_make + ' ' + item.vehicle_model);
       addAdminText(card,'p','Package: ' + item.package_name);
       addAdminText(card,'p','Vehicle condition: ' + (item.vehicle_condition || 'Not provided'));
-      addAdminText(card,'p','Estimated time: ' + (item.estimated_duration_minutes || 90) + ' minutes');
+      addAdminText(card,'p','Estimated time (estimate only): ' + (item.estimated_duration_minutes || 60) + ' minutes');
       addAdminText(card,'p','Location: ' + item.service_location);
       addAdminText(card,'p','Requested: ' + item.requested_date + ' at ' + item.requested_time);
       if (item.customer_notes) addAdminText(card,'p','Notes: ' + item.customer_notes);
