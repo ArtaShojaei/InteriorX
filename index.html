@@ -1162,7 +1162,7 @@
           button.addEventListener('click', () => updateAppointmentStatus(item.id,status,button,status === 'completed' ? tipInput.value : undefined));
           actions.appendChild(button);
         });
-        const phoneDigits = String(item.phone || '').replace(/\\D/g,'');
+        const phoneDigits = String(item.phone || '').replace(/\D/g,'');
         if (phoneDigits) {
           const callLink = document.createElement('a');
           callLink.className = 'admin-secondary';
