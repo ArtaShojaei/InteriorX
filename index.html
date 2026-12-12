@@ -624,6 +624,9 @@
         bookingMonth.getFullYear()===todayDate.getFullYear() && bookingMonth.getMonth()===todayDate.getMonth();
       document.getElementById('bookingNextMonth').disabled = false;
       if(requestedDate.value) renderBookingTimes();
+      else bookingHint.textContent = (document.getElementById('package').value && document.getElementById('vehicleCondition').value)
+        ? 'Choose a date to see available start times.'
+        : 'Choose your package and vehicle condition to see available dates.';
     }
     function selectBookingDate(key) {
       requestedDate.value=key; requestedTime.value='';
@@ -875,7 +878,7 @@
       const list=document.getElementById('adminDayAppointments');list.replaceChildren();
       const items=adminAppointments.filter(a=>a.requested_date===adminSelectedDate && a.status!=='declined');
       if(!items.length){addAdminText(list,'p','No appointments for this date.','admin-muted');return;}
-      items.forEach(item=>list.appendChild(appointmentCard(item,item.status==='pending')));
+      items.forEach(item=>list.appendChild(appointmentCard(item,item.status!=='completed')));
     }
     document.getElementById('adminPrevMonth').addEventListener('click',()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()-1,1);renderAdminCalendar();});
     document.getElementById('adminNextMonth').addEventListener('click',()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()+1,1);renderAdminCalendar();});
