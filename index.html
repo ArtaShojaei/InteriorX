@@ -1150,7 +1150,8 @@
       if (item.customer_notes) addAdminText(card,'p','Notes: ' + item.customer_notes);
       const attentionRow = document.createElement('div');
       attentionRow.className = 'admin-attention-row';
-      if (!item.customer_contacted) {
+      const needsAttention = ['pending','accepted'].includes(item.status) && !item.customer_contacted;
+      if (needsAttention) {
         const flag = document.createElement('span');
         flag.className = 'admin-attention-flag';
         flag.textContent = 'Needs Attention';
