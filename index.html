@@ -321,29 +321,29 @@
     }
 
   
-    body.theme-light /* Theme chooser */
-    .theme-picker[hidden]{ display:none; }
-    body.theme-light .theme-picker{ position:fixed; z-index:200; inset:0; display:grid; place-items:center; padding:22px; background:rgba(0,0,0,.78); backdrop-filter:blur(14px); }
-    body.theme-light .theme-picker-card{ width:min(560px,100%); padding:clamp(24px,5vw,40px); background:#fff; color:#171717; border:1px solid #ddd; box-shadow:0 28px 90px rgba(0,0,0,.35); text-align:center; }
-    body.theme-light .theme-picker-card h2{ margin:8px 0 8px; font-size:clamp(2rem,5vw,2.8rem); }
-    body.theme-light .theme-picker-card p{ color:#666; margin:0 0 24px; }
-    body.theme-light .theme-picker-options{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
-    body.theme-light .theme-option{ display:grid; gap:10px; padding:12px; border:1px solid #ccc; background:#f7f7f7; color:#171717; cursor:pointer; text-align:left; transition:border-color .2s,transform .2s; }
-    body.theme-light .theme-option:hover{ border-color:#d7192d; transform:translateY(-3px); }
-    body.theme-light .theme-swatch{ height:92px; display:flex; overflow:hidden; border:1px solid #bbb; }
-    body.theme-light .theme-swatch.dark{ background:#090909; }
-    body.theme-light .theme-swatch.light{ background:#fff; }
-    body.theme-light .theme-swatch span{ flex:1; border-top:5px solid #d7192d; }
-    body.theme-light .theme-swatch.dark span:first-child{ background:#171717; }
-    body.theme-light .theme-swatch.dark span:last-child{ background:#292929; }
-    body.theme-light .theme-swatch.light span:first-child{ background:#f2f2f2; }
-    body.theme-light .theme-swatch.light span:last-child{ background:#fff; }
-    body.theme-light .theme-option strong{ font-size:1rem; }
-    body.theme-light .theme-option small{ color:#666; }
-    body.theme-light .theme-change{ border:1px solid rgba(215,25,45,.7); background:transparent; color:inherit; padding:9px 13px; cursor:pointer; font-size:.8rem; }
-   @media(max-width:520px){ .theme-picker-options { grid-template-columns:1fr; } body.theme-light .theme-swatch{ height:62px; } }
+    /* Theme chooser - available in both themes */
+    .theme-picker[hidden] { display:none !important; }
+    .theme-picker { position:fixed; z-index:2000; inset:0; display:grid; place-items:center; padding:22px; background:rgba(0,0,0,.78); backdrop-filter:blur(14px); }
+    .theme-picker-card { width:min(560px,100%); padding:clamp(24px,5vw,40px); background:#fff; color:#171717; border:1px solid #ddd; box-shadow:0 28px 90px rgba(0,0,0,.35); text-align:center; }
+    .theme-picker-card h2 { margin:8px 0; font-size:clamp(2rem,5vw,2.8rem); }
+    .theme-picker-card p { color:#666; margin:0 0 24px; }
+    .theme-picker-options { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .theme-option { display:grid; gap:10px; padding:12px; border:1px solid #ccc; background:#f7f7f7; color:#171717; cursor:pointer; text-align:left; transition:border-color .2s,transform .2s; }
+    .theme-option:hover { border-color:#d7192d; transform:translateY(-3px); }
+    .theme-swatch { height:92px; display:flex; overflow:hidden; border:1px solid #bbb; }
+    .theme-swatch.dark { background:#090909; }
+    .theme-swatch.light { background:#fff; }
+    .theme-swatch span { flex:1; border-top:5px solid #d7192d; }
+    .theme-swatch.dark span:first-child { background:#171717; }
+    .theme-swatch.dark span:last-child { background:#292929; }
+    .theme-swatch.light span:first-child { background:#f2f2f2; }
+    .theme-swatch.light span:last-child { background:#fff; }
+    .theme-option strong { font-size:1rem; }
+    .theme-option small { color:#666; }
+    .theme-change { border:1px solid rgba(215,25,45,.7); background:transparent; color:inherit; padding:9px 13px; cursor:pointer; font-size:.8rem; }
+    @media(max-width:520px) { .theme-picker-options { grid-template-columns:1fr; } .theme-swatch { height:62px; } }
 
-body.theme-light /* WHITE + RED THEME PREVIEW */
+    body.theme-light /* WHITE + RED THEME PREVIEW */
     :root{
       --black:#f7f7f7; --panel:#ffffff; --panel-soft:#f1f1f1;
       --white:#171717; --muted:#666; --red:#d7192d; --red-bright:#e51e35;
@@ -450,8 +450,6 @@ body.theme-light /* WHITE + RED THEME PREVIEW */
           <div class="eyebrow">A cleaner drive starts here</div>
           <h1><span class="interior-word">Interior</span><svg class="x-mark" viewBox="0 0 24 24" role="img" aria-label="X logo"><path d="M2.5 2h6.2l12.8 20h-6.2L2.5 2zm19 0h-6.2L2.5 22h6.2L21.5 2z"/></svg></h1>
           <p class="hero-sub">Premium interior car cleaning. Thoughtful details, a fresh cabin, and care in every clean.</p>
-          <a class="button" href="#packages">Explore Packages <span aria-hidden="true">↘</span></a>
-          <a class="button outline" href="#about">Our Story</a>
         </div>
       </div>
       <a class="scroll-prompt" href="#packages"><span>Scroll to explore</span><b aria-hidden="true">⌄</b></a>
