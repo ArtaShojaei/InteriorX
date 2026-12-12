@@ -223,6 +223,11 @@
     .admin-item { padding:17px; border:1px solid rgba(255,255,255,.13); background:#151515; }
     .admin-item h3 { margin:0 0 8px; font-size:1.05rem; }
     .admin-item p { margin:4px 0; color:#c4c1bf; font-size:.88rem; overflow-wrap:anywhere; }
+    .admin-checklist { display:grid; gap:9px; margin:14px 0 4px; padding:13px 14px; border:1px solid rgba(255,255,255,.12); background:#0d0d0d; }
+    .admin-checklist label { display:flex; align-items:center; gap:10px; color:#ddd; font-size:.84rem; cursor:pointer; }
+    .admin-checklist input { width:17px; height:17px; flex:0 0 17px; accent-color:var(--red-bright); }
+    .admin-checklist input:disabled { opacity:.7; cursor:default; }
+    .admin-checklist-status { min-height:16px; color:#aaa; font-size:.72rem; }
     .admin-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
     .admin-actions button,.admin-secondary { border:1px solid #555; color:#fff; background:#202020; padding:9px 13px; cursor:pointer; }
     .admin-actions button.primary { background:var(--red); border-color:var(--red); }
@@ -1142,6 +1147,46 @@
       addAdminText(card,'p','Location: ' + item.service_location);
       addAdminText(card,'p','Requested: ' + item.requested_date + ' at ' + item.requested_time);
       if (item.customer_notes) addAdminText(card,'p','Notes: ' + item.customer_notes);
+      const checklist = document.createElement('div');
+      checklist.className = 'admin-checklist';
+      checklist.setAttribute('aria-label','Appointment progress checklist');
+      const checklistItems = [
+        ['customer_contacted','Customer contacted',Boolean(item.customer_contacted)],
+        ['appointment_confirmed_by_phone','Appointment confirmed by phone',Boolean(item.appointment_confirmed_by_phone)],
+        ['completed','Appointment completed',item.status === 'completed']
+      ];
+      checklistItems.forEach(([field,label,checked]) => {
+        const row = document.createElement('label');
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = checked;
+        checkbox.disabled = !includeActions || field === 'completed';
+        checkbox.setAttribute('aria-label',label);
+        if (!checkbox.disabled) {
+          checkbox.addEventListener('change', async () => {
+            checkbox.disabled = true;
+            const nextValue = checkbox.checked;
+            const status = checklist.querySelector('.admin-checklist-status');
+            status.textContent = 'Saving…';
+            try {
+              await adminApi('updateChecklist',{id:item.id,field,value:nextValue});
+              status.textContent = 'Saved.';
+              await loadAdminAppointments();
+            } catch (error) {
+              checkbox.checked = !nextValue;
+              checkbox.disabled = false;
+              status.textContent = error.message;
+            }
+          });
+        }
+        row.append(checkbox,document.createTextNode(label));
+        checklist.appendChild(row);
+      });
+      const checklistStatus = document.createElement('div');
+      checklistStatus.className = 'admin-checklist-status';
+      checklistStatus.setAttribute('role','status');
+      checklist.appendChild(checklistStatus);
+      card.appendChild(checklist);
       if (includeActions) {
         const tipRow = document.createElement('label');
         tipRow.className = 'admin-tip-control';
