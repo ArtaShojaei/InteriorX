@@ -124,6 +124,19 @@
     .booking-panel { max-width:800px; padding:34px; background:linear-gradient(145deg,#1b1b1b,#0d0d0d); border:1px solid rgba(255,255,255,.15); box-shadow:0 24px 60px rgba(0,0,0,.28); position:relative; }
     .booking-panel::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.1; background:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.12) 3px 4px),repeating-linear-gradient(135deg,transparent 0 3px,rgba(0,0,0,.8) 3px 4px); }
     .booking-panel .button { margin-top:20px; }
+    textarea { width:100%; background:#080808; color:#fff; border:1px solid #444; border-radius:0; padding:14px 13px; outline:none; resize:vertical; }
+    textarea:focus { border-color:var(--red-bright); }
+    .booking-calendar-wrap { position:relative; margin-top:20px; padding:22px; border:1px solid rgba(255,255,255,.16); background:linear-gradient(145deg,rgba(35,20,22,.72),rgba(9,9,9,.92)); overflow:hidden; }
+    .booking-calendar-wrap::before,.booking-calendar-wrap::after { content:attr(data-season-decoration); position:absolute; pointer-events:none; color:rgba(255,255,255,.5); font-size:1.25rem; letter-spacing:.45em; }
+    .booking-calendar-wrap::before { top:7px; left:12px; }
+    .booking-calendar-wrap::after { right:10px; bottom:4px; }
+    .calendar-season { color:#e9b7bc; font-size:.68rem; font-weight:800; letter-spacing:.18em; text-transform:uppercase; margin-bottom:12px; }
+    .booking-calendar-wrap[data-season="winter"] { border-color:rgba(175,210,255,.3); }
+    .booking-calendar-wrap[data-season="autumn"] { border-color:rgba(235,150,80,.3); }
+    .booking-calendar-wrap[data-season="spring"] { border-color:rgba(245,170,195,.3); }
+    .booking-calendar-wrap[data-season="summer"] { border-color:rgba(245,205,100,.3); }
+    .booking-calendar-wrap[data-season="christmas"] { border-color:rgba(220,65,75,.5); box-shadow:inset 0 0 24px rgba(80,130,210,.08); }
+    .booking-calendar-wrap[data-season="halloween"] { border-color:rgba(220,130,55,.5); }
     .booking-status { color:#f2b8be; margin:14px 0 0; min-height:24px; font-size:.88rem; }
     .contact { text-align:center; background:radial-gradient(ellipse at 50% 0,rgba(215,25,45,.12),transparent 58%),linear-gradient(180deg,#111,#080808); border-top:1px solid rgba(255,255,255,.05); }
     .contact p { color:var(--muted); }
@@ -257,13 +270,26 @@
         <div class="booking-panel reveal">
           <form id="bookingForm">
             <div class="booking-grid">
-              <div class="field"><label for="make">Vehicle make</label><input id="make" name="make" placeholder="e.g. Tesla" required></div>
-              <div class="field"><label for="model">Vehicle model</label><input id="model" name="model" placeholder="e.g. Model 3" required></div>
-              <div class="field"><label for="year">Vehicle year</label><input id="year" name="year" type="number" min="1980" max="2035" placeholder="e.g. 2022" required></div>
-              <div class="field"><label for="package">Cleaning package</label><select id="package" name="package" required><option value="">Select a package</option><option>Basic Vacuum — $15 CAD</option><option>Interior Refresh — $25 CAD</option><option>Full Interior Clean — $35 CAD</option></select></div>
+              <div class="field"><label for="customerName">Your name *</label><input id="customerName" name="customerName" autocomplete="name" placeholder="Full name" maxlength="100" required></div>
+              <div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Your phone number" maxlength="30" required></div>
+              <div class="field"><label for="make">Vehicle make *</label><input id="make" name="make" placeholder="e.g. Tesla" maxlength="60" required></div>
+              <div class="field"><label for="model">Vehicle model *</label><input id="model" name="model" placeholder="e.g. Model 3" maxlength="60" required></div>
+              <div class="field"><label for="year">Vehicle year *</label><input id="year" name="year" type="number" min="1980" max="2035" placeholder="e.g. 2022" required></div>
+              <div class="field"><label for="package">Cleaning package *</label><select id="package" name="package" required><option value="">Select a package</option><option value="Basic Vacuum">Basic Vacuum — $15 CAD</option><option value="Interior Refresh">Interior Refresh — $25 CAD</option><option value="Full Interior Clean">Full Interior Clean — $35 CAD</option></select></div>
+              <div class="field" style="grid-column:1/-1"><label for="serviceLocation">Service location *</label><input id="serviceLocation" name="serviceLocation" autocomplete="street-address" placeholder="Street address or agreed meeting location" maxlength="250" required></div>
             </div>
-            <button class="button" type="submit">Review booking enquiry</button>
+            <div class="booking-calendar-wrap" id="bookingCalendar">
+              <div class="calendar-season" id="calendarSeason" aria-hidden="true"></div>
+              <div class="booking-grid">
+                <div class="field"><label for="requestedDate">Preferred date *</label><input id="requestedDate" name="requestedDate" type="date" required></div>
+                <div class="field"><label for="requestedTime">Preferred time *</label><select id="requestedTime" name="requestedTime" required><option value="">Choose a time</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
+              </div>
+              <p class="form-note">Choose your preferred appointment time. Your request is not confirmed until InteriorX accepts it.</p>
+            </div>
+            <div class="field" style="margin-top:14px"><label for="customerNotes">Additional notes (optional)</label><textarea id="customerNotes" name="customerNotes" rows="3" maxlength="1000" placeholder="Anything we should know about your vehicle or location?"></textarea></div>
+            <button class="button" type="submit">Request appointment</button>
             <p class="booking-status" id="bookingStatus" aria-live="polite"></p>
+            <p class="form-note">Your contact and vehicle details are used to manage this appointment request.</p>
           </form>
         </div>
       </div>
@@ -281,7 +307,12 @@
 
   <footer><div class="wrap"><span class="brand">INTERIOR<span>X</span></span><span>© <span id="yearNow"></span> InteriorX. All rights reserved.</span><span>Independent car-cleaning service.</span></div></footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = 'https://pbhhjzfygchveqmtxzik.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IbFS355-ccWGq0vCatXiPA_ntSZA8Lp';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
     menuToggle.addEventListener('click', () => {
@@ -323,13 +354,60 @@
         : 'Please enter a valid Canadian postal code (for example, A1A 1A1).';
     });
 
-    document.getElementById('bookingForm').addEventListener('submit', event => {
+    const requestedDate = document.getElementById('requestedDate');
+    const today = new Date();
+    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+    requestedDate.min = localToday;
+
+    const month = new Date().getMonth();
+    const calendar = document.getElementById('bookingCalendar');
+    const seasonLabel = document.getElementById('calendarSeason');
+    const seasonConfig = month === 11
+      ? { season:'christmas', label:'December • Christmas season', decoration:'✦ ❄ ✦ ❄ ✦' }
+      : month === 9
+        ? { season:'halloween', label:'October • Halloween season', decoration:'🕸 🕷 🕸' }
+        : month >= 2 && month <= 4
+          ? { season:'spring', label:'Spring booking calendar', decoration:'✿ ❀ ✿' }
+          : month >= 5 && month <= 7
+            ? { season:'summer', label:'Summer booking calendar', decoration:'☀ ✦ ☀' }
+            : month >= 8 && month <= 10
+              ? { season:'autumn', label:'Autumn booking calendar', decoration:'🍂 🍁 🍂' }
+              : { season:'winter', label:'Winter booking calendar', decoration:'❄ ✧ ❄' };
+    calendar.dataset.season = seasonConfig.season;
+    calendar.dataset.seasonDecoration = seasonConfig.decoration;
+    seasonLabel.textContent = seasonConfig.label;
+
+    document.getElementById('bookingForm').addEventListener('submit', async event => {
       event.preventDefault();
-      const data = new FormData(event.currentTarget);
+      const form = event.currentTarget;
+      const data = new FormData(form);
       const status = document.getElementById('bookingStatus');
-      const summary = [data.get('year'), data.get('make'), data.get('model')].join(' ');
-      const packageName = data.get('package');
-      status.textContent = 'Enquiry prepared: ' + summary + ' · ' + packageName + '. This is not a confirmed booking yet. Please email artashojaei14@gmail.com to arrange the details.';
+      const submitButton = form.querySelector('button[type="submit"]');
+      status.textContent = 'Sending your appointment request…';
+      submitButton.disabled = true;
+      try {
+        const { error } = await supabase.from('appointments').insert({
+          customer_name: String(data.get('customerName')).trim(),
+          phone: String(data.get('phone')).trim(),
+          vehicle_make: String(data.get('make')).trim(),
+          vehicle_model: String(data.get('model')).trim(),
+          vehicle_year: Number(data.get('year')),
+          package_name: String(data.get('package')),
+          service_location: String(data.get('serviceLocation')).trim(),
+          requested_date: String(data.get('requestedDate')),
+          requested_time: String(data.get('requestedTime')),
+          customer_notes: String(data.get('customerNotes') || '').trim() || null
+        });
+        if (error) throw error;
+        status.textContent = 'Your appointment request has been sent! InteriorX will contact you to confirm the booking.';
+        form.reset();
+        requestedDate.min = localToday;
+      } catch (error) {
+        console.error('Appointment request error:', error);
+        status.textContent = 'We could not send your request right now. Please try again in a moment or email artashojaei14@gmail.com.';
+      } finally {
+        submitButton.disabled = false;
+      }
     });
     document.getElementById('yearNow').textContent = new Date().getFullYear();
   </script>
