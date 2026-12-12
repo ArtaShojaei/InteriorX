@@ -393,7 +393,17 @@
   <script>
     const SUPABASE_URL = 'https://pbhhjzfygchveqmtxzik.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_IbFS355-ccWGq0vCatXiPA_ntSZA8Lp';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    // Keep the rest of the site and admin panel working even if the optional Supabase CDN fails.
+    let supabaseClient = null;
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      try {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+      } catch (error) {
+        console.error('Supabase client initialization failed:', error);
+      }
+    } else {
+      console.error('Supabase library did not load; booking submissions will be unavailable until it reconnects.');
+    }
 
     const menuToggle = document.getElementById('menuToggle');
     const navLinks = document.getElementById('navLinks');
@@ -468,7 +478,8 @@
       status.textContent = 'Sending your appointment request…';
       submitButton.disabled = true;
       try {
-        const { error } = await supabase.from('appointments').insert({
+        if (!supabaseClient) throw new Error('The booking service is temporarily unavailable. Please email us to request an appointment.');
+        const { error } = await supabaseClient.from('appointments').insert({
           customer_name: String(data.get('customerName')).trim(),
           phone: String(data.get('phone')).trim(),
           vehicle_make: String(data.get('make')).trim(),
