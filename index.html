@@ -192,6 +192,10 @@
     .admin-tab { border:0; border-bottom:2px solid transparent; background:none; color:#aaa; padding:11px 14px; cursor:pointer; }
     .admin-tab.active { color:#fff; border-color:var(--red-bright); }
     .admin-panel { padding:14px 0; }
+    .admin-top-actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .admin-booking-alert { margin:10px 0 16px; padding:13px 15px; border:1px solid var(--red); border-left:4px solid var(--red); background:rgba(220,25,35,.1); color:inherit; border-radius:8px; }
+    .admin-booking-alert[hidden] { display:none; }
+    .admin-booking-alert strong { display:block; margin-bottom:3px; }
     .admin-panel[hidden], .admin-view[hidden] { display:none; }
     .admin-request-season { position:relative; padding:14px; border:1px solid rgba(255,255,255,.16); background:#0b0b0b; }
     .admin-request-season::before,.admin-request-season::after { content:attr(data-season-decoration); position:absolute; pointer-events:none; color:rgba(255,255,255,.38); font-size:1rem; letter-spacing:.3em; }
@@ -603,8 +607,12 @@
       <div class="admin-view" id="adminDashboardView" hidden>
         <div class="admin-top">
           <p class="admin-muted">Manage requests, completed work, and daily notes.</p>
-          <button class="admin-secondary" id="adminLogout" type="button">Lock admin</button>
+          <div class="admin-top-actions">
+            <button class="admin-secondary" id="enableAdminNotifications" type="button">Enable desktop alerts</button>
+            <button class="admin-secondary" id="adminLogout" type="button">Lock admin</button>
+          </div>
         </div>
+        <div id="adminBookingAlert" class="admin-booking-alert" role="status" aria-live="polite" hidden></div>
         <div class="admin-earnings" aria-live="polite">
           <div class="admin-earning-card"><span>Total earnings · CAD</span><strong id="adminEarningsTotal">$0.00</strong></div>
           <div class="admin-earning-card"><span>Service revenue</span><strong id="adminServiceRevenue">$0.00</strong></div>
@@ -1006,6 +1014,10 @@
     const adminPin = document.getElementById('adminPin');
     let adminToken = sessionStorage.getItem('interiorx_admin_token') || '';
     let adminAppointments = [];
+    let knownPendingRequestIds = new Set();
+    let adminAlertsInitialized = false;
+    let adminAlertTimer = null;
+    let adminAlertPollRunning = false;
     let adminCalendarMonth = new Date(todayDate.getFullYear(),todayDate.getMonth(),1);
     let adminSelectedDate = localToday;
     let bookingSettings = null;
@@ -1042,6 +1054,7 @@
       document.body.style.overflow = '';
     }
     function lockAdmin() {
+      stopAdminBookingAlerts();
       adminToken = '';
       sessionStorage.removeItem('interiorx_admin_token');
       adminLoginView.hidden = false;
@@ -1163,10 +1176,73 @@
         renderAdminRequests();
         renderAdminHistory();
         renderAdminCalendar();
+        if (!adminAlertsInitialized) {
+          knownPendingRequestIds = new Set(adminAppointments.filter(item => item.status === 'pending').map(item => String(item.id)));
+          adminAlertsInitialized = true;
+          startAdminBookingAlerts();
+        }
       } catch (error) {
         list.replaceChildren(addAdminText(document.createElement('div'),'p',error.message,'admin-status'));
       }
     }
+    function showNewBookingAlert(item) {
+      const alertBox = document.getElementById('adminBookingAlert');
+      alertBox.replaceChildren();
+      const heading = document.createElement('strong');
+      heading.textContent = 'New booking request received!';
+      const detail = document.createElement('span');
+      detail.textContent = item.customer_name + ' · ' + item.phone + ' · ' + item.requested_date + ' at ' + item.requested_time;
+      alertBox.append(heading,detail);
+      alertBox.hidden = false;
+      alertBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('New InteriorX booking request', {
+            body: item.customer_name + ' · ' + item.phone + ' · ' + item.requested_date + ' at ' + item.requested_time
+          });
+        } catch (error) {}
+      }
+    }
+    function startAdminBookingAlerts() {
+      if (adminAlertTimer) clearInterval(adminAlertTimer);
+      adminAlertTimer = setInterval(async () => {
+        if (!adminToken || adminAlertPollRunning || document.hidden) return;
+        adminAlertPollRunning = true;
+        try {
+          const result = await adminApi('listAppointments');
+          const latest = result.appointments || [];
+          const newlyPending = latest.filter(item => item.status === 'pending' && !knownPendingRequestIds.has(String(item.id)));
+          latest.filter(item => item.status === 'pending').forEach(item => knownPendingRequestIds.add(String(item.id)));
+          adminAppointments = latest;
+          renderAdminEarnings();
+          renderAdminRequests();
+          renderAdminHistory();
+          renderAdminCalendar();
+          if (newlyPending.length) newlyPending.forEach(showNewBookingAlert);
+        } catch (error) {
+          // A temporary polling failure should not interrupt the admin dashboard.
+        } finally {
+          adminAlertPollRunning = false;
+        }
+      }, 30000);
+    }
+    document.getElementById('enableAdminNotifications').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        alert('Desktop notifications are not supported by this browser. In-panel alerts will still work while the admin panel is open.');
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      const button = document.getElementById('enableAdminNotifications');
+      button.textContent = permission === 'granted' ? 'Desktop alerts enabled' : 'Desktop alerts not enabled';
+      if (permission === 'granted') button.disabled = true;
+    });
+    function stopAdminBookingAlerts() {
+      if (adminAlertTimer) clearInterval(adminAlertTimer);
+      adminAlertTimer = null;
+      adminAlertsInitialized = false;
+      knownPendingRequestIds.clear();
+    }
+
     function renderAdminRequests() {
       const list = document.getElementById('adminRequestsList');
       list.replaceChildren();
