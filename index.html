@@ -340,7 +340,7 @@
           <form id="bookingForm">
             <div class="booking-grid">
               <div class="field"><label for="customerName">Your name *</label><input id="customerName" name="customerName" autocomplete="name" placeholder="Full name" maxlength="100" required></div>
-              <div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="Your phone number" maxlength="30" required></div>
+              <div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" placeholder="123-456-7890" maxlength="12" pattern="[0-9]{3}-[0-9]{3}-[0-9]{4}" title="Enter exactly 10 digits: 123-456-7890" required></div>
               <div class="field"><label for="make">Vehicle make *</label><input id="make" name="make" placeholder="e.g. Tesla" maxlength="60" required></div>
               <div class="field"><label for="model">Vehicle model *</label><input id="model" name="model" placeholder="e.g. Model 3" maxlength="60" required></div>
               <div class="field"><label for="year">Vehicle year *</label><input id="year" name="year" type="number" min="1980" max="2035" placeholder="e.g. 2022" required></div>
@@ -515,6 +515,20 @@
       status.textContent = valid
         ? 'Thanks! Your postal code looks valid. Please email us so we can confirm the service distance and meeting arrangements.'
         : 'Please enter a valid Canadian postal code (for example, A1A 1A1).';
+    });
+
+    const phoneInput = document.getElementById('phone');
+    phoneInput.addEventListener('input', () => {
+      const digitsBeforeCaret = phoneInput.value.slice(0, phoneInput.selectionStart || 0).replace(/\\D/g, '').length;
+      const digits = phoneInput.value.replace(/\\D/g, '').slice(0, 10);
+      let formatted = digits;
+      if (digits.length > 6) formatted = digits.slice(0,3) + '-' + digits.slice(3,6) + '-' + digits.slice(6);
+      else if (digits.length > 3) formatted = digits.slice(0,3) + '-' + digits.slice(3);
+      phoneInput.value = formatted;
+      let caret = digitsBeforeCaret;
+      if (digitsBeforeCaret > 3) caret++;
+      if (digitsBeforeCaret > 6) caret++;
+      phoneInput.setSelectionRange(Math.min(caret, formatted.length), Math.min(caret, formatted.length));
     });
 
     const requestedDate = document.getElementById('requestedDate');
