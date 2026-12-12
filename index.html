@@ -150,6 +150,15 @@
     .calendar-day.unavailable { opacity:.32; }
     .calendar-day.has-bookings::after { content:""; width:5px; height:5px; border-radius:50%; background:#ef5263; position:absolute; bottom:5px; left:50%; transform:translateX(-50%); }
     .calendar-day.today { border-color:var(--red-bright); }
+    .admin-calendar-dots { display:flex; justify-content:center; align-items:center; gap:3px; flex-wrap:wrap; margin:5px auto 0; max-width:42px; }
+    .admin-calendar-dot { display:inline-block; width:6px; height:6px; border-radius:50%; flex:0 0 6px; }
+    .admin-calendar-dot.completed { background:#35c875; }
+    .admin-calendar-dot.pending { background:#ef5263; }
+    .admin-calendar-legend { display:flex; gap:16px; flex-wrap:wrap; color:#aaa; font-size:.75rem; margin-top:10px; }
+    .admin-calendar-legend span { display:inline-flex; align-items:center; gap:6px; }
+    .admin-calendar-legend i { width:7px; height:7px; border-radius:50%; display:inline-block; }
+    .admin-calendar-legend .completed { background:#35c875; }
+    .admin-calendar-legend .pending { background:#ef5263; }
     .calendar-empty { min-height:48px; }
     .time-choices { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
     .time-choice { min-width:104px; }
@@ -403,6 +412,7 @@
             <div class="admin-calendar">
               <div class="calendar-head"><button id="adminPrevMonth" type="button" aria-label="Previous month">←</button><strong id="adminMonthLabel"></strong><button id="adminNextMonth" type="button" aria-label="Next month">→</button></div>
               <div class="calendar-grid" id="adminCalendarGrid"></div>
+              <div class="admin-calendar-legend" aria-label="Calendar status legend"><span><i class="completed"></i> Completed jobs</span><span><i class="pending"></i> Requests needing a decision</span></div>
               <div class="admin-day-details"><h3 id="adminSelectedDateLabel">Select a date</h3><div class="admin-list" id="adminDayAppointments"></div></div>
             </div>
             <div class="admin-list" id="adminRequestsList"></div>
@@ -875,8 +885,17 @@
       for(let day=1;day<=count;day++){
         const key=dateKey(new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth(),day));
         const items=adminAppointments.filter(a=>a.requested_date===key && a.status!=='declined');
+        const completedCount=items.filter(a=>a.status==='completed').length;
+        const pendingCount=items.filter(a=>a.status==='pending').length;
         const button=document.createElement('button');button.type='button';button.className='calendar-day'+(items.length?' has-bookings':'');
-        button.textContent=String(day);
+        const dayNumber=document.createElement('span');dayNumber.textContent=String(day);button.appendChild(dayNumber);
+        if(completedCount || pendingCount){
+          const dots=document.createElement('span');dots.className='admin-calendar-dots';dots.setAttribute('aria-hidden','true');
+          for(let i=0;i<completedCount;i++){const dot=document.createElement('i');dot.className='admin-calendar-dot completed';dots.appendChild(dot);}
+          for(let i=0;i<pendingCount;i++){const dot=document.createElement('i');dot.className='admin-calendar-dot pending';dots.appendChild(dot);}
+          button.appendChild(dots);
+        }
+        button.setAttribute('aria-label',new Date(key+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})+`: ${completedCount} completed jobs, ${pendingCount} requests needing a decision`);
         if(key===adminSelectedDate)button.classList.add('selected');
         button.addEventListener('click',()=>{adminSelectedDate=key;renderAdminCalendar();});
         grid.appendChild(button);
