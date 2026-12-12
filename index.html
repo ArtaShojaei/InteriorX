@@ -138,6 +138,33 @@
     .booking-calendar-wrap[data-season="christmas"] { border-color:rgba(220,65,75,.5); box-shadow:inset 0 0 24px rgba(80,130,210,.08); }
     .booking-calendar-wrap[data-season="halloween"] { border-color:rgba(220,130,55,.5); }
 
+
+    .calendar-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:10px 0 16px; }
+    .calendar-head strong { font-size:1.05rem; letter-spacing:.04em; }
+    .calendar-head button,.calendar-day,.time-choice { border:1px solid rgba(255,255,255,.2); background:#111; color:#fff; padding:10px; cursor:pointer; }
+    .calendar-head button:disabled,.calendar-day:disabled { opacity:.3; cursor:not-allowed; }
+    .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+    .calendar-weekday { color:#aaa; text-align:center; font-size:.72rem; padding:5px 0; }
+    .calendar-day { min-height:48px; position:relative; }
+    .calendar-day.selected,.time-choice.selected { background:var(--red); border-color:var(--red-bright); }
+    .calendar-day.unavailable { opacity:.32; }
+    .calendar-day.has-bookings::after { content:""; width:5px; height:5px; border-radius:50%; background:#ef5263; position:absolute; bottom:5px; left:50%; transform:translateX(-50%); }
+    .calendar-day.today { border-color:var(--red-bright); }
+    .calendar-empty { min-height:48px; }
+    .time-choices { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+    .time-choice { min-width:104px; }
+    .time-choice:disabled { opacity:.3; cursor:not-allowed; text-decoration:line-through; }
+    .calendar-hint { color:#aaa; font-size:.82rem; margin:10px 0 0; }
+    .admin-calendar { margin:16px 0 22px; padding:14px; border:1px solid rgba(255,255,255,.16); background:#090909; }
+    .admin-day-details { margin-top:14px; }
+    .availability-editor { display:grid; gap:14px; }
+    .hours-row { display:grid; grid-template-columns:110px 1fr 1fr; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+    .hours-row input { min-width:0; }
+    .admin-subhead { margin:18px 0 8px; font-size:1.05rem; }
+    .availability-chip { display:flex; justify-content:space-between; gap:10px; padding:9px 12px; background:#171717; border:1px solid var(--line); margin:6px 0; }
+    .availability-chip button { background:none; color:#f2b8be; border:0; cursor:pointer; text-decoration:underline; }
+    @media(max-width:520px) { .calendar-day { min-height:40px; padding:6px 2px; font-size:.82rem; } .hours-row { grid-template-columns:1fr 1fr; } .hours-row strong { grid-column:1/-1; } }
+
     .booking-status { color:#f2b8be; margin:14px 0 0; min-height:24px; font-size:.88rem; }
     .admin-link { color:#888; border:0; background:none; padding:6px 0; cursor:pointer; font-size:.75rem; text-decoration:underline; text-underline-offset:4px; }
     .admin-overlay[hidden] { display:none; }
@@ -308,15 +335,18 @@
               <div class="field"><label for="model">Vehicle model *</label><input id="model" name="model" placeholder="e.g. Model 3" maxlength="60" required></div>
               <div class="field"><label for="year">Vehicle year *</label><input id="year" name="year" type="number" min="1980" max="2035" placeholder="e.g. 2022" required></div>
               <div class="field"><label for="package">Cleaning package *</label><select id="package" name="package" required><option value="">Select a package</option><option value="Basic Vacuum">Basic Vacuum — $15 CAD</option><option value="Interior Refresh">Interior Refresh — $25 CAD</option><option value="Full Interior Clean">Full Interior Clean — $35 CAD</option></select></div>
+              <div class="field"><label for="vehicleCondition">Vehicle condition *</label><select id="vehicleCondition" name="vehicleCondition" required><option value="">Select condition</option><option value="Light">Light cleaning needed</option><option value="Average">Typical everyday use</option><option value="Heavy">Heavy cleaning needed</option></select></div>
               <div class="field" style="grid-column:1/-1"><label for="serviceLocation">Service location *</label><input id="serviceLocation" name="serviceLocation" autocomplete="street-address" placeholder="Street address or agreed meeting location" maxlength="250" required></div>
             </div>
             <div class="booking-calendar-wrap" id="bookingCalendar">
               <div class="calendar-season" id="calendarSeason" aria-hidden="true"></div>
-              <div class="booking-grid">
-                <div class="field"><label for="requestedDate">Preferred date *</label><input id="requestedDate" name="requestedDate" type="date" required></div>
-                <div class="field"><label for="requestedTime">Preferred time *</label><select id="requestedTime" name="requestedTime" required><option value="">Choose a time</option><option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option><option>1:00 PM</option><option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option><option>5:00 PM</option></select></div>
-              </div>
-              <p class="form-note">Choose your preferred appointment time. Your request is not confirmed until InteriorX accepts it.</p>
+              <input id="requestedDate" name="requestedDate" type="hidden">
+              <input id="requestedTime" name="requestedTime" type="hidden">
+              <div class="calendar-head"><button id="bookingPrevMonth" type="button" aria-label="Previous month">←</button><strong id="bookingMonthLabel"></strong><button id="bookingNextMonth" type="button" aria-label="Next month">→</button></div>
+              <div class="calendar-grid" id="bookingCalendarGrid" aria-label="Choose an appointment date"></div>
+              <p class="calendar-hint" id="bookingCalendarHint">Choose a date to see available start times.</p>
+              <div class="time-choices" id="bookingTimeChoices"></div>
+              <p class="form-note">Appointment length is estimated from your package and vehicle condition. Your request is not confirmed until InteriorX accepts it. All appointments must finish by 8:00 PM.</p>
             </div>
             <div class="field" style="margin-top:14px"><label for="customerNotes">Additional notes (optional)</label><textarea id="customerNotes" name="customerNotes" rows="3" maxlength="1000" placeholder="Anything we should know about your vehicle or location?"></textarea></div>
             <button class="button" type="submit">Request appointment</button>
@@ -363,12 +393,18 @@
           <button class="admin-tab active" data-admin-tab="requests" type="button">Requests</button>
           <button class="admin-tab" data-admin-tab="history" type="button">Job History</button>
           <button class="admin-tab" data-admin-tab="notes" type="button">Daily Notes</button>
+          <button class="admin-tab" data-admin-tab="availability" type="button">Availability</button>
         </div>
         <section class="admin-panel" id="adminPanelRequests">
           <div class="section-kicker">Booking calendar</div>
           <h2>Appointment requests</h2>
           <div class="admin-request-season" id="adminRequestsSeason" data-season-decoration="✦ ❄ ✦">
-            <p class="admin-muted">New requests appear here. Accept or decline each request.</p>
+            <p class="admin-muted">Use the calendar to review each day's appointments. New requests appear below.</p>
+            <div class="admin-calendar">
+              <div class="calendar-head"><button id="adminPrevMonth" type="button" aria-label="Previous month">←</button><strong id="adminMonthLabel"></strong><button id="adminNextMonth" type="button" aria-label="Next month">→</button></div>
+              <div class="calendar-grid" id="adminCalendarGrid"></div>
+              <div class="admin-day-details"><h3 id="adminSelectedDateLabel">Select a date</h3><div class="admin-list" id="adminDayAppointments"></div></div>
+            </div>
             <div class="admin-list" id="adminRequestsList"></div>
           </div>
         </section>
@@ -376,6 +412,29 @@
           <div class="section-kicker">Past appointments</div><h2>Job History</h2>
           <div class="admin-toolbar"><label class="field" for="historyMonth"><span>Browse by month</span><input id="historyMonth" type="month"></label></div>
           <div class="admin-list" id="adminHistoryList"></div>
+        </section>
+        <section class="admin-panel" id="adminPanelAvailability" hidden>
+          <div class="section-kicker">Booking controls</div><h2>Availability Settings</h2>
+          <p class="admin-muted">Change your regular weekly hours, block specific dates, or set special hours for one date. Customer bookings cannot finish after 8:00 PM.</p>
+          <div class="availability-editor">
+            <h3 class="admin-subhead">Weekly opening hours</h3>
+            <div id="weeklyHoursEditor"></div>
+            <div class="admin-actions"><button class="primary" id="saveWeeklyHours" type="button">Save weekly hours</button></div>
+            <p class="admin-status" id="weeklyHoursStatus" aria-live="polite"></p>
+            <h3 class="admin-subhead">Block a date</h3>
+            <div class="admin-toolbar"><label class="field">Date<input id="blockDate" type="date"></label><button class="admin-secondary" id="addBlockedDate" type="button">Block date</button></div>
+            <div id="blockedDatesList"></div>
+            <h3 class="admin-subhead">Special hours for one date</h3>
+            <div class="admin-toolbar">
+              <label class="field">Date<input id="overrideDate" type="date"></label>
+              <label class="field">Opening time<input id="overrideStart" type="time" value="15:00"></label>
+              <label class="field">Closing time<input id="overrideEnd" type="time" value="19:00"></label>
+              <label><input id="overrideClosed" type="checkbox" style="width:auto"> Closed all day</label>
+              <button class="admin-secondary" id="saveDateOverride" type="button">Save date setting</button>
+            </div>
+            <div id="dateOverridesList"></div>
+            <p class="admin-status" id="overrideStatus" aria-live="polite"></p>
+          </div>
         </section>
         <section class="admin-panel" id="adminPanelNotes" hidden>
           <div class="section-kicker">Owner workspace</div><h2>Daily Notes</h2>
@@ -447,27 +506,155 @@
     });
 
     const requestedDate = document.getElementById('requestedDate');
-    const today = new Date();
-    const localToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
-    requestedDate.min = localToday;
-
-    const month = new Date().getMonth();
-    const calendar = document.getElementById('bookingCalendar');
+    const requestedTime = document.getElementById('requestedTime');
+    const bookingCalendar = document.getElementById('bookingCalendar');
     const seasonLabel = document.getElementById('calendarSeason');
-    const seasonConfig = month === 11
+    const monthNow = new Date().getMonth();
+    const seasonConfig = monthNow === 11
       ? { season:'christmas', label:'December • Christmas season', decoration:'✦ ❄ ✦ ❄ ✦' }
-      : month === 9
+      : monthNow === 9
         ? { season:'halloween', label:'October • Halloween season', decoration:'🕸 🕷 🕸' }
-        : month >= 2 && month <= 4
+        : monthNow >= 2 && monthNow <= 4
           ? { season:'spring', label:'Spring booking calendar', decoration:'✿ ❀ ✿' }
-          : month >= 5 && month <= 7
+          : monthNow >= 5 && monthNow <= 7
             ? { season:'summer', label:'Summer booking calendar', decoration:'☀ ✦ ☀' }
-            : month >= 8 && month <= 10
+            : monthNow >= 8 && monthNow <= 10
               ? { season:'autumn', label:'Autumn booking calendar', decoration:'🍂 🍁 🍂' }
               : { season:'winter', label:'Winter booking calendar', decoration:'❄ ✧ ❄' };
-    calendar.dataset.season = seasonConfig.season;
-    calendar.dataset.seasonDecoration = seasonConfig.decoration;
+    bookingCalendar.dataset.season = seasonConfig.season;
+    bookingCalendar.dataset.seasonDecoration = seasonConfig.decoration;
     seasonLabel.textContent = seasonConfig.label;
+
+    const ADMIN_FUNCTION_URL = SUPABASE_URL + '/functions/v1/interiorx-admin';
+    async function publicApi(action, payload = {}) {
+      const response = await fetch(ADMIN_FUNCTION_URL, {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'apikey':SUPABASE_PUBLISHABLE_KEY },
+        body:JSON.stringify({ action, ...payload })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Could not load booking availability.');
+      return result;
+    }
+    const pad2 = n => String(n).padStart(2,'0');
+    const dateKey = d => d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+    const todayDate = new Date();
+    const localToday = dateKey(todayDate);
+    const durationFor = (packageName, condition) => {
+      const base = { 'Basic Vacuum':60, 'Interior Refresh':90, 'Full Interior Clean':120 };
+      const extra = { Light:0, Average:30, Heavy:60 };
+      return (base[packageName] || 0) + (extra[condition] ?? 0);
+    };
+    const minutesFor = time => { const [h,m] = time.split(':').map(Number); return h*60+m; };
+    const formatTime = time => {
+      const [h,m] = time.split(':').map(Number);
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      return ((h%12)||12) + ':' + pad2(m) + ' ' + suffix;
+    };
+    const bookingMonthLabel = document.getElementById('bookingMonthLabel');
+    const bookingGrid = document.getElementById('bookingCalendarGrid');
+    const bookingHint = document.getElementById('bookingCalendarHint');
+    const bookingTimes = document.getElementById('bookingTimeChoices');
+    let bookingMonth = new Date(todayDate.getFullYear(),todayDate.getMonth(),1);
+    let bookingAvailability = { weekly_hours:{}, blocked_dates:[], date_overrides:{}, bookings:[] };
+    let bookingAvailabilityLoaded = false;
+
+    async function loadBookingAvailability() {
+      const first = dateKey(new Date(bookingMonth.getFullYear(),bookingMonth.getMonth(),1));
+      const last = dateKey(new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+1,0));
+      bookingHint.textContent = 'Loading available dates…';
+      try {
+        bookingAvailability = await publicApi('availability',{start:first,end:last});
+        bookingAvailabilityLoaded = true;
+        renderBookingCalendar();
+      } catch(error) {
+        bookingAvailabilityLoaded = false;
+        bookingHint.textContent = error.message;
+      }
+    }
+    function hoursForDate(key) {
+      if ((bookingAvailability.blocked_dates || []).includes(key)) return null;
+      const override = (bookingAvailability.date_overrides || {})[key];
+      if (override) return override.closed ? null : override;
+      const day = new Date(key+'T12:00:00').getDay();
+      return (bookingAvailability.weekly_hours || {})[String(day)] || null;
+    }
+    function availableStarts(key) {
+      const hours = hoursForDate(key);
+      const packageName = document.getElementById('package').value;
+      const condition = document.getElementById('vehicleCondition').value;
+      const duration = durationFor(packageName,condition);
+      if (!hours || !duration) return [];
+      const open = minutesFor(hours.start), close = Math.min(minutesFor(hours.end),20*60);
+      const booked = (bookingAvailability.bookings || []).filter(b=>b.date===key).map(b=>{
+        const start=minutesFor(b.time); return [start,start+Number(b.duration||90)];
+      });
+      const result=[];
+      for(let start=open;start+duration<=close;start+=30) {
+        if(start < 0 || start < 20*60 && start+duration > 20*60) continue;
+        if(booked.some(([a,b])=>start<b && a<start+duration)) continue;
+        result.push(pad2(Math.floor(start/60))+':'+pad2(start%60));
+      }
+      return result;
+    }
+    function renderBookingCalendar() {
+      bookingMonthLabel.textContent = bookingMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+      bookingGrid.replaceChildren();
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day=>{
+        const el=document.createElement('div'); el.className='calendar-weekday'; el.textContent=day; bookingGrid.appendChild(el);
+      });
+      const firstDay=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth(),1).getDay();
+      for(let i=0;i<firstDay;i++){const blank=document.createElement('div');blank.className='calendar-empty';bookingGrid.appendChild(blank);}
+      const days=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+1,0).getDate();
+      for(let day=1;day<=days;day++){
+        const date=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth(),day);
+        const key=dateKey(date);
+        const button=document.createElement('button');button.type='button';button.className='calendar-day';button.textContent=day;
+        if(key===localToday) button.classList.add('today');
+        const starts=bookingAvailabilityLoaded ? availableStarts(key) : [];
+        const past=key<localToday;
+        const closed=!hoursForDate(key);
+        button.disabled=past||closed||!bookingAvailabilityLoaded||starts.length===0;
+        if(button.disabled) button.classList.add('unavailable');
+        if(key===requestedDate.value) button.classList.add('selected');
+        button.addEventListener('click',()=>selectBookingDate(key));
+        bookingGrid.appendChild(button);
+      }
+      document.getElementById('bookingPrevMonth').disabled =
+        bookingMonth.getFullYear()===todayDate.getFullYear() && bookingMonth.getMonth()===todayDate.getMonth();
+      document.getElementById('bookingNextMonth').disabled = false;
+      if(requestedDate.value) renderBookingTimes();
+    }
+    function selectBookingDate(key) {
+      requestedDate.value=key; requestedTime.value='';
+      renderBookingCalendar(); renderBookingTimes();
+    }
+    function renderBookingTimes() {
+      bookingTimes.replaceChildren();
+      const key=requestedDate.value;
+      if(!key){bookingHint.textContent='Choose a date to see available start times.';return;}
+      const starts=availableStarts(key);
+      bookingHint.textContent=starts.length
+        ? 'Available start times for '+new Date(key+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'.'
+        : 'No start times are available on this date for the selected package and condition.';
+      starts.forEach(time=>{
+        const button=document.createElement('button');button.type='button';button.className='time-choice';
+        button.textContent=formatTime(time);
+        if(requestedTime.value===time) button.classList.add('selected');
+        button.addEventListener('click',()=>{requestedTime.value=time;renderBookingTimes();});
+        bookingTimes.appendChild(button);
+      });
+    }
+    document.getElementById('bookingPrevMonth').addEventListener('click',()=>{
+      bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()-1,1);loadBookingAvailability();
+    });
+    document.getElementById('bookingNextMonth').addEventListener('click',()=>{
+      bookingMonth=new Date(bookingMonth.getFullYear(),bookingMonth.getMonth()+1,1);loadBookingAvailability();
+    });
+    ['package','vehicleCondition'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{
+      requestedTime.value='';renderBookingCalendar();renderBookingTimes();
+    }));
+    loadBookingAvailability();
 
     document.getElementById('bookingForm').addEventListener('submit', async event => {
       event.preventDefault();
@@ -475,36 +662,39 @@
       const data = new FormData(form);
       const status = document.getElementById('bookingStatus');
       const submitButton = form.querySelector('button[type="submit"]');
+      if(!requestedDate.value || !requestedTime.value) {
+        status.textContent='Please choose a date and an available start time on the calendar.';
+        return;
+      }
       status.textContent = 'Sending your appointment request…';
       submitButton.disabled = true;
       try {
-        if (!supabaseClient) throw new Error('The booking service is temporarily unavailable. Please email us to request an appointment.');
-        const { error } = await supabaseClient.from('appointments').insert({
-          customer_name: String(data.get('customerName')).trim(),
-          phone: String(data.get('phone')).trim(),
-          vehicle_make: String(data.get('make')).trim(),
-          vehicle_model: String(data.get('model')).trim(),
-          vehicle_year: Number(data.get('year')),
-          package_name: String(data.get('package')),
-          service_location: String(data.get('serviceLocation')).trim(),
-          requested_date: String(data.get('requestedDate')),
-          requested_time: String(data.get('requestedTime')),
-          customer_notes: String(data.get('customerNotes') || '').trim() || null
-        });
-        if (error) throw error;
-        status.textContent = 'Your appointment request has been sent! InteriorX will contact you to confirm the booking.';
-        form.reset();
-        requestedDate.min = localToday;
-      } catch (error) {
-        console.error('Appointment request error:', error);
-        status.textContent = 'We could not send your request right now. Please try again in a moment or email artashojaei14@gmail.com.';
-      } finally {
-        submitButton.disabled = false;
-      }
+        const duration=durationFor(String(data.get('package')),String(data.get('vehicleCondition')));
+        await publicApi('createAppointment',{appointment:{
+          customer_name:String(data.get('customerName')).trim(),
+          phone:String(data.get('phone')).trim(),
+          vehicle_make:String(data.get('make')).trim(),
+          vehicle_model:String(data.get('model')).trim(),
+          vehicle_year:Number(data.get('year')),
+          package_name:String(data.get('package')),
+          vehicle_condition:String(data.get('vehicleCondition')),
+          estimated_duration_minutes:duration,
+          service_location:String(data.get('serviceLocation')).trim(),
+          requested_date:String(data.get('requestedDate')),
+          requested_time:String(data.get('requestedTime')),
+          customer_notes:String(data.get('customerNotes')||'').trim()
+        }});
+        status.textContent='Your appointment request has been sent! InteriorX will contact you to confirm the booking.';
+        form.reset(); requestedDate.value=''; requestedTime.value='';
+        renderBookingCalendar();renderBookingTimes();
+        await loadBookingAvailability();
+      } catch(error) {
+        status.textContent=error.message;
+        await loadBookingAvailability();
+      } finally { submitButton.disabled=false; }
     });
     document.getElementById('yearNow').textContent = new Date().getFullYear();
 
-    const ADMIN_FUNCTION_URL = SUPABASE_URL + '/functions/v1/interiorx-admin';
     const adminOverlay = document.getElementById('adminOverlay');
     const adminLoginView = document.getElementById('adminLoginView');
     const adminDashboardView = document.getElementById('adminDashboardView');
@@ -512,6 +702,9 @@
     const adminPin = document.getElementById('adminPin');
     let adminToken = sessionStorage.getItem('interiorx_admin_token') || '';
     let adminAppointments = [];
+    let adminCalendarMonth = new Date(todayDate.getFullYear(),todayDate.getMonth(),1);
+    let adminSelectedDate = localToday;
+    let bookingSettings = null;
 
     async function adminApi(action, payload = {}) {
       const headers = { 'Content-Type':'application/json', 'apikey':SUPABASE_PUBLISHABLE_KEY };
@@ -575,11 +768,13 @@
 
     function setAdminTab(tab) {
       document.querySelectorAll('[data-admin-tab]').forEach(button => button.classList.toggle('active', button.dataset.adminTab === tab));
-      ['requests','history','notes'].forEach(name => {
+      ['requests','history','notes','availability'].forEach(name => {
         document.getElementById('adminPanel' + name[0].toUpperCase() + name.slice(1)).hidden = name !== tab;
       });
       if (tab === 'notes') loadDailyNote();
       if (tab === 'history') renderAdminHistory();
+      if (tab === 'requests') renderAdminCalendar();
+      if (tab === 'availability') loadBookingSettings();
     }
     document.querySelectorAll('[data-admin-tab]').forEach(button => button.addEventListener('click', () => setAdminTab(button.dataset.adminTab)));
 
@@ -597,6 +792,8 @@
       addAdminText(card,'p','Phone: ' + item.phone);
       addAdminText(card,'p','Vehicle: ' + item.vehicle_year + ' ' + item.vehicle_make + ' ' + item.vehicle_model);
       addAdminText(card,'p','Package: ' + item.package_name);
+      addAdminText(card,'p','Vehicle condition: ' + (item.vehicle_condition || 'Not provided'));
+      addAdminText(card,'p','Estimated time: ' + (item.estimated_duration_minutes || 90) + ' minutes');
       addAdminText(card,'p','Location: ' + item.service_location);
       addAdminText(card,'p','Requested: ' + item.requested_date + ' at ' + item.requested_time);
       if (item.customer_notes) addAdminText(card,'p','Notes: ' + item.customer_notes);
@@ -622,6 +819,7 @@
         adminAppointments = result.appointments || [];
         renderAdminRequests();
         renderAdminHistory();
+        renderAdminCalendar();
       } catch (error) {
         list.replaceChildren(addAdminText(document.createElement('div'),'p',error.message,'admin-status'));
       }
@@ -653,6 +851,114 @@
       }
     }
     document.getElementById('historyMonth').addEventListener('change',renderAdminHistory);
+
+
+    function renderAdminCalendar() {
+      const grid=document.getElementById('adminCalendarGrid');
+      if(!grid) return;
+      document.getElementById('adminMonthLabel').textContent=adminCalendarMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+      grid.replaceChildren();
+      ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day=>{const el=document.createElement('div');el.className='calendar-weekday';el.textContent=day;grid.appendChild(el);});
+      const first=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth(),1).getDay();
+      for(let i=0;i<first;i++){const blank=document.createElement('div');blank.className='calendar-empty';grid.appendChild(blank);}
+      const count=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()+1,0).getDate();
+      for(let day=1;day<=count;day++){
+        const key=dateKey(new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth(),day));
+        const items=adminAppointments.filter(a=>a.requested_date===key && a.status!=='declined');
+        const button=document.createElement('button');button.type='button';button.className='calendar-day'+(items.length?' has-bookings':'');
+        button.textContent=String(day);
+        if(key===adminSelectedDate)button.classList.add('selected');
+        button.addEventListener('click',()=>{adminSelectedDate=key;renderAdminCalendar();});
+        grid.appendChild(button);
+      }
+      document.getElementById('adminSelectedDateLabel').textContent=new Date(adminSelectedDate+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+      const list=document.getElementById('adminDayAppointments');list.replaceChildren();
+      const items=adminAppointments.filter(a=>a.requested_date===adminSelectedDate && a.status!=='declined');
+      if(!items.length){addAdminText(list,'p','No appointments for this date.','admin-muted');return;}
+      items.forEach(item=>list.appendChild(appointmentCard(item,item.status==='pending')));
+    }
+    document.getElementById('adminPrevMonth').addEventListener('click',()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()-1,1);renderAdminCalendar();});
+    document.getElementById('adminNextMonth').addEventListener('click',()=>{adminCalendarMonth=new Date(adminCalendarMonth.getFullYear(),adminCalendarMonth.getMonth()+1,1);renderAdminCalendar();});
+
+    const dayNames=[['1','Monday'],['2','Tuesday'],['3','Wednesday'],['4','Thursday'],['5','Friday'],['6','Saturday'],['0','Sunday']];
+    const defaultWeekly={'1':{start:'15:00',end:'19:00'},'2':{start:'15:30',end:'19:00'},'3':{start:'15:30',end:'19:00'},'4':{start:'15:30',end:'19:00'},'5':{start:'14:30',end:'19:30'},'6':{start:'08:00',end:'19:00'},'0':{start:'08:00',end:'19:00'}};
+    async function loadBookingSettings() {
+      const status=document.getElementById('weeklyHoursStatus');status.textContent='Loading availability settings…';
+      try {
+        const result=await adminApi('getBookingSettings');bookingSettings=result.settings;
+        renderWeeklyHours();renderBlockedDates();renderDateOverrides();status.textContent='';
+      } catch(error){status.textContent=error.message;}
+    }
+    function renderWeeklyHours() {
+      const editor=document.getElementById('weeklyHoursEditor');editor.replaceChildren();
+      dayNames.forEach(([key,name])=>{
+        const hours=(bookingSettings.weekly_hours||defaultWeekly)[key]||null;
+        const row=document.createElement('div');row.className='hours-row';
+        const title=document.createElement('strong');title.textContent=name;row.appendChild(title);
+        const open=document.createElement('input');open.type='time';open.dataset.day=key;open.dataset.part='start';open.value=hours?.start||'';
+        open.disabled=!hours;open.setAttribute('aria-label',name+' opening time');row.appendChild(open);
+        const close=document.createElement('input');close.type='time';close.dataset.day=key;close.dataset.part='end';close.value=hours?.end||'';
+        close.disabled=!hours;close.setAttribute('aria-label',name+' closing time');row.appendChild(close);
+        const closed=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.style.width='auto';check.checked=!hours;
+        check.addEventListener('change',()=>{open.disabled=close.disabled=check.checked;if(check.checked){open.value='';close.value='';}else{open.value='15:00';close.value='19:00';}});
+        closed.append(check,document.createTextNode(' Closed'));row.appendChild(closed);editor.appendChild(row);
+      });
+    }
+    function currentSettingsPayload() {
+      const weekly={};
+      dayNames.forEach(([key])=>{
+        const row=[...document.querySelectorAll('.hours-row')].find(r=>r.querySelector('[data-day="'+key+'"]'));
+        const inputs=row.querySelectorAll('input[type="time"]');
+        const closed=row.querySelector('input[type="checkbox"]').checked;
+        weekly[key]=closed?null:{start:inputs[0].value,end:inputs[1].value};
+      });
+      return {weekly_hours:weekly,blocked_dates:bookingSettings.blocked_dates||[],date_overrides:bookingSettings.date_overrides||{}};
+    }
+    document.getElementById('saveWeeklyHours').addEventListener('click',async()=>{
+      const status=document.getElementById('weeklyHoursStatus');status.textContent='Saving…';
+      try{const settings=currentSettingsPayload();await adminApi('saveBookingSettings',{settings});bookingSettings=settings;status.textContent='Weekly hours saved.';await loadBookingAvailability();}
+      catch(error){status.textContent=error.message;}
+    });
+    function renderBlockedDates() {
+      const list=document.getElementById('blockedDatesList');list.replaceChildren();
+      const dates=[...(bookingSettings.blocked_dates||[])].sort();
+      if(!dates.length){addAdminText(list,'p','No dates are blocked.','admin-muted');return;}
+      dates.forEach(date=>{
+        const row=document.createElement('div');row.className='availability-chip';addAdminText(row,'span',date);
+        const remove=document.createElement('button');remove.type='button';remove.textContent='Unblock';
+        remove.addEventListener('click',async()=>{bookingSettings.blocked_dates=bookingSettings.blocked_dates.filter(x=>x!==date);await saveSettingsAndRefresh('Date unblocked.');});
+        row.appendChild(remove);list.appendChild(row);
+      });
+    }
+    document.getElementById('addBlockedDate').addEventListener('click',async()=>{
+      const date=document.getElementById('blockDate').value;
+      if(!date){document.getElementById('weeklyHoursStatus').textContent='Choose a date to block.';return;}
+      bookingSettings.blocked_dates=[...new Set([...(bookingSettings.blocked_dates||[]),date])];
+      await saveSettingsAndRefresh('Date blocked.');
+    });
+    function renderDateOverrides() {
+      const list=document.getElementById('dateOverridesList');list.replaceChildren();
+      Object.entries(bookingSettings.date_overrides||{}).sort(([a],[b])=>a.localeCompare(b)).forEach(([date,value])=>{
+        const row=document.createElement('div');row.className='availability-chip';
+        addAdminText(row,'span',date+' · '+(value.closed?'Closed':formatTime(value.start)+'–'+formatTime(value.end)));
+        const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+        remove.addEventListener('click',async()=>{delete bookingSettings.date_overrides[date];await saveSettingsAndRefresh('Special hours removed.');});
+        row.appendChild(remove);list.appendChild(row);
+      });
+    }
+    async function saveSettingsAndRefresh(message) {
+      const status=document.getElementById('overrideStatus');status.textContent='Saving…';
+      try{const settings=currentSettingsPayload();await adminApi('saveBookingSettings',{settings});bookingSettings=settings;renderBlockedDates();renderDateOverrides();status.textContent=message;await loadBookingAvailability();}
+      catch(error){status.textContent=error.message;}
+    }
+    document.getElementById('saveDateOverride').addEventListener('click',async()=>{
+      const date=document.getElementById('overrideDate').value;
+      if(!date){document.getElementById('overrideStatus').textContent='Choose a date first.';return;}
+      const closed=document.getElementById('overrideClosed').checked;
+      const value=closed?{closed:true}:{start:document.getElementById('overrideStart').value,end:document.getElementById('overrideEnd').value};
+      bookingSettings.date_overrides={...(bookingSettings.date_overrides||{}),[date]:value};
+      await saveSettingsAndRefresh('Date-specific setting saved.');
+    });
 
     const noteDate = document.getElementById('noteDate');
     const noteText = document.getElementById('noteText');
