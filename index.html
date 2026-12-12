@@ -198,6 +198,12 @@
     .admin-request-season::before { top:3px; left:8px; }
     .admin-request-season::after { right:8px; bottom:0; }
     .admin-list { display:grid; gap:12px; margin-top:18px; }
+    .admin-search { margin-top:18px; max-width:520px; }
+    .admin-search label { display:block; margin-bottom:7px; font-size:.88rem; font-weight:700; }
+    .admin-search input { width:100%; min-height:46px; padding:12px 14px; border:1px solid rgba(255,255,255,.22); border-radius:8px; background:#111; color:#fff; font:inherit; }
+    .admin-search input:focus { outline:2px solid var(--red); outline-offset:2px; }
+    .admin-search .admin-muted { margin:6px 0 0; }
+    body.theme-light .admin-search input { background:#fff; color:#171717; border-color:#ccc; }
     .admin-earnings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:16px 0 20px; }
     .admin-earning-card { padding:16px; border:1px solid rgba(255,255,255,.14); background:linear-gradient(145deg,#191919,#101010); }
     .admin-earning-card span { display:block; color:#aaa; font-size:.78rem; margin-bottom:7px; }
@@ -614,6 +620,11 @@
               <div class="calendar-grid" id="adminCalendarGrid"></div>
               <div class="admin-calendar-legend" aria-label="Calendar status legend"><span><i class="completed"></i> Completed jobs</span><span><i class="pending"></i> Requests needing a decision</span></div>
               <div class="admin-day-details"><h3 id="adminSelectedDateLabel">Select a date</h3><div class="admin-list" id="adminDayAppointments"></div></div>
+            </div>
+            <div class="admin-search">
+              <label for="adminRequestPhoneSearch">Search requests by phone number</label>
+              <input id="adminRequestPhoneSearch" type="search" inputmode="numeric" autocomplete="off" placeholder="Enter a phone number…">
+              <p class="admin-muted">You can enter the full number or just part of it.</p>
             </div>
             <div class="admin-list" id="adminRequestsList"></div>
           </div>
@@ -1131,10 +1142,20 @@
     function renderAdminRequests() {
       const list = document.getElementById('adminRequestsList');
       list.replaceChildren();
-      const pending = adminAppointments.filter(item => item.status === 'pending');
-      if (!pending.length) return addAdminText(list,'p','No new appointment requests yet.','admin-muted');
+      const searchInput = document.getElementById('adminRequestPhoneSearch');
+      const query = (searchInput?.value || '').replace(/\\D/g,'');
+      const pending = adminAppointments.filter(item => {
+        if (item.status !== 'pending') return false;
+        if (!query) return true;
+        return String(item.phone || '').replace(/\\D/g,'').includes(query);
+      });
+      if (!pending.length) {
+        const message = query ? 'No pending requests match that phone number.' : 'No new appointment requests yet.';
+        return addAdminText(list,'p',message,'admin-muted');
+      }
       pending.forEach(item => list.appendChild(appointmentCard(item,true)));
     }
+    document.getElementById('adminRequestPhoneSearch').addEventListener('input', renderAdminRequests);
     function renderAdminHistory() {
       const list = document.getElementById('adminHistoryList');
       if (!list) return;
