@@ -611,10 +611,11 @@
         const key=dateKey(date);
         const button=document.createElement('button');button.type='button';button.className='calendar-day';button.textContent=day;
         if(key===localToday) button.classList.add('today');
-        const starts=bookingAvailabilityLoaded ? availableStarts(key) : [];
         const past=key<localToday;
         const closed=!hoursForDate(key);
-        button.disabled=past||closed||!bookingAvailabilityLoaded||starts.length===0;
+        // Let customers choose a date before selecting a package and vehicle condition.
+        // Time availability is checked after those selections are made.
+        button.disabled=past||closed||!bookingAvailabilityLoaded;
         if(button.disabled) button.classList.add('unavailable');
         if(key===requestedDate.value) button.classList.add('selected');
         button.addEventListener('click',()=>selectBookingDate(key));
@@ -636,10 +637,16 @@
       bookingTimes.replaceChildren();
       const key=requestedDate.value;
       if(!key){bookingHint.textContent='Choose a date to see available start times.';return;}
+      const packageName=document.getElementById('package').value;
+      const condition=document.getElementById('vehicleCondition').value;
+      if(!packageName || !condition){
+        bookingHint.textContent='Date selected. Now choose your cleaning package and vehicle condition to see available start times.';
+        return;
+      }
       const starts=availableStarts(key);
       bookingHint.textContent=starts.length
         ? 'Available start times for '+new Date(key+'T12:00:00').toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'.'
-        : 'No start times are available on this date for the selected package and condition.';
+        : 'No start times are available on this date for the selected package and condition. Please choose another date.';
       starts.forEach(time=>{
         const button=document.createElement('button');button.type='button';button.className='time-choice';
         button.textContent=formatTime(time);
