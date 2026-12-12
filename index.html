@@ -911,8 +911,8 @@
         const dayNumber=document.createElement('span');dayNumber.textContent=String(day);button.appendChild(dayNumber);
         if(completedCount || pendingCount){
           const dots=document.createElement('span');dots.className='admin-calendar-dots';dots.setAttribute('aria-hidden','true');
-          for(let i=0;i<completedCount;i++){const dot=document.createElement('i');dot.className='admin-calendar-dot completed';dots.appendChild(dot);}
           for(let i=0;i<pendingCount;i++){const dot=document.createElement('i');dot.className='admin-calendar-dot pending';dots.appendChild(dot);}
+          for(let i=0;i<completedCount;i++){const dot=document.createElement('i');dot.className='admin-calendar-dot completed';dots.appendChild(dot);}
           button.appendChild(dots);
         }
         button.setAttribute('aria-label',new Date(key+'T12:00:00').toLocaleDateString(undefined,{month:'long',day:'numeric'})+`: ${completedCount} completed jobs, ${pendingCount} requests needing a decision`);
